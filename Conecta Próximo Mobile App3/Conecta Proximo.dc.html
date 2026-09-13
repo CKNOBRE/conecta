@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EAECEF}
+@keyframes fadeIn{0%{opacity:0}100%{opacity:1}}
+@keyframes slideUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+a{color:#F04E2C}
+a:hover{color:#C73D22}
+</style>
+</helmet>
+<div style="display:flex;justify-content:center;padding:48px 24px;min-height:100vh;box-sizing:border-box;background:#EAECEF">
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402,874">
+
+<div style="height:100%;display:flex;flexDirection:column;background:#F9FAFB;fontFamily:'Plus Jakarta Sans',system-ui,sans-serif;color:#111827;position:relative;overflow:hidden">
+
+<sc-if value="{{ showChat }}" hint-placeholder-val="{{ false }}">
+<div style="height:100%;display:flex;flexDirection:column">
+  <div style="display:flex;alignItems:center;gap:10px;borderBottom:1px solid #F3F4F6;background:#fff;padding:54px 12px 10px">
+    <button onClick="{{ closeConversation }}" aria-label="Voltar para conversas" style="width:44px;height:44px;borderRadius:9999px;border:none;background:transparent;display:flex;alignItems:center;justifyContent:center;color:#4B5563;cursor:pointer;fontSize:20px;transition:background 0.12s ease" style-active="background:#F3F4F6">←</button>
+    <div style="width:36px;height:36px;borderRadius:9999px;background:{{ chatUser.avatarBg }};display:flex;alignItems:center;justifyContent:center;fontSize:13px;fontWeight:700;color:{{ chatUser.avatarColor }};flexShrink:0;position:relative">
+      {{ chatUser.initials }}
+      <span style="position:absolute;bottom:0;right:0;width:9px;height:9px;borderRadius:9999px;background:{{ chatUser.dotColor }};border:2px solid #fff"></span>
+    </div>
+    <div style="minWidth:0;flex:1">
+      <h2 style="margin:0;fontSize:14px;fontWeight:700;color:#111827;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ chatUser.displayName }}</h2>
+      <p style="margin:0;fontSize:11px;color:#6B7280">{{ chatUser.statusLabel }}</p>
+    </div>
+  </div>
+
+  <div style="flex:1;overflowY:auto;background:#F9FAFB;padding:16px;display:flex;flexDirection:column;gap:8px">
+    <sc-if value="{{ chatEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="height:100%;display:flex;alignItems:center;justifyContent:center">
+        <p style="fontSize:13px;color:#9CA3AF">Diga olá para {{ chatUser.displayName }}!</p>
+      </div>
+    </sc-if>
+    <sc-for list="{{ messages }}" as="msg" hint-placeholder-count="3">
+      <div style="display:flex;justifyContent:{{ msg.justify }};animation:slideUp 0.25s ease-out">
+        <div style="maxWidth:75%;borderRadius:{{ msg.radius }};padding:9px 14px;background:{{ msg.bg }};boxShadow:0 1px 3px rgba(0,0,0,0.04)">
+          <p style="margin:0;fontSize:14px;lineHeight:1.5;color:{{ msg.color }}">{{ msg.content }}</p>
+          <p style="margin:2px 0 0;fontSize:10px;textAlign:right;color:{{ msg.timeColor }}">{{ msg.time }}</p>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="borderTop:1px solid #F3F4F6;background:#fff;padding:10px 12px 26px;display:flex;alignItems:center;gap:8px">
+    <input type="text" value="{{ chatInput }}" onChange="{{ onChatInputChange }}" onKeyDown="{{ onChatKeyDown }}" placeholder="Mensagem..." style="flex:1;borderRadius:9999px;background:#F3F4F6;border:none;padding:11px 16px;fontSize:14px;color:#1F2937;outline:none;fontFamily:inherit"/>
+    <button onClick="{{ sendMessage }}" disabled="{{ sendDisabled }}" aria-label="Enviar mensagem" style="width:44px;height:44px;borderRadius:9999px;border:none;background:#FF5A36;color:#fff;display:flex;alignItems:center;justifyContent:center;cursor:pointer;fontSize:16px;flexShrink:0;boxShadow:0 3px 10px rgba(255,90,54,0.3);transition:transform 0.12s ease;opacity:{{ sendOpacity }}" style-active="transform:scale(0.9);background:#E14D2A">➤</button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showNormal }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1;overflowY:auto;WebkitOverflowScrolling:touch">
+  <div style="height:54px"></div>
+
+  <sc-if value="{{ isExplorar }}" hint-placeholder-val="{{ true }}">
+  <div style="padding:0 16px 16px">
+    <div style="display:flex;alignItems:center;gap:12px;padding:8px 0 16px">
+      <div style="width:48px;height:48px;borderRadius:9999px;background:{{ me.avatarBg }};display:flex;alignItems:center;justifyContent:center;fontSize:16px;fontWeight:700;color:{{ me.avatarColor }};flexShrink:0;position:relative">
+        {{ me.initials }}
+        <span style="position:absolute;bottom:0;right:0;width:12px;height:12px;borderRadius:9999px;background:{{ me.visDotColor }};border:2px solid #fff"></span>
+      </div>
+      <div>
+        <p style="margin:0;fontSize:12px;color:#9CA3AF">Olá,</p>
+        <h1 style="margin:0;fontSize:20px;fontWeight:800;color:#111827">{{ me.displayName }}</h1>
+        <p style="margin:0;fontSize:14px;color:#6B7280">Quem está por perto?</p>
+      </div>
+    </div>
+
+<div style="marginBottom:16px">
+      <button onClick="{{ currentAd.onCta }}" onTouchStart="{{ onCarouselTouchStart }}" onTouchEnd="{{ onCarouselTouchEnd }}" style="display:block;width:100%;border:none;padding:0;textAlign:left;cursor:pointer;position:relative;borderRadius:20px;overflow:hidden;boxShadow:0 2px 12px rgba(0,0,0,0.06);transition:transform 0.12s ease" style-active="transform:scale(0.98)">
+        <div style="height:144px;background:repeating-linear-gradient(45deg,#FFE0D5,#FFE0D5 10px,#FFD5C4 10px,#FFD5C4 20px);position:relative">
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.75),rgba(0,0,0,0.15) 60%,transparent)"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:12px">
+            <span style="fontSize:10px;fontWeight:700;textTransform:uppercase;letterSpacing:0.05em;color:#FFC2A8">{{ currentAd.advertiserName }}</span>
+            <p style="margin:2px 0 0;fontSize:14px;fontWeight:700;color:#fff">{{ currentAd.title }}</p>
+            <div style="display:flex;alignItems:center;justifyContent:space-between;marginTop:6px">
+              <span style="fontSize:11px;color:rgba(255,255,255,0.7)">{{ currentAd.distanceLabel }} de você</span>
+              <span style="borderRadius:9999px;background:#FF5A36;color:#fff;fontSize:12px;fontWeight:800;padding:6px 13px;minHeight:28px;display:inline-flex;alignItems:center">{{ currentAd.ctaText }}</span>
+            </div>
+          </div>
+        </div>
+      </button>
+      <div style="display:flex;justifyContent:center;gap:6px;marginTop:8px">
+        <sc-for list="{{ adDots }}" as="dot" hint-placeholder-count="4">
+          <button onClick="{{ dot.onClick }}" aria-label="{{ dot.ariaLabel }}" style="height:6px;width:{{ dot.width }};borderRadius:9999px;border:none;background:{{ dot.bg }};cursor:pointer;padding:0;transition:width 0.15s ease"></button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="marginBottom:16px;borderRadius:20px;background:#fff;padding:16px;boxShadow:0 2px 12px rgba(0,0,0,0.06)">
+      <div style="display:flex;alignItems:center;justifyContent:space-between">
+        <div style="display:flex;alignItems:center;gap:12px">
+          <div style="width:44px;height:44px;borderRadius:14px;background:{{ visIconBg }};display:flex;alignItems:center;justifyContent:center;fontSize:20px;color:{{ visIconColor }}">{{ visIconGlyph }}</div>
+          <div>
+            <p style="margin:0;fontSize:14px;fontWeight:700;color:#111827">{{ visLabel }}</p>
+            <button onClick="{{ openAvailSheet }}" style="display:flex;alignItems:center;gap:5px;border:none;background:transparent;padding:0;cursor:pointer;fontSize:12px;color:#6B7280">
+              <span style="width:8px;height:8px;borderRadius:9999px;background:{{ visDotColor }}"></span>
+              {{ me.availability }} ⌄
+            </button>
+          </div>
+        </div>
+        <button onClick="{{ toggleVisibility }}" aria-label="Alternar visibilidade" style="position:relative;height:28px;width:48px;borderRadius:9999px;border:none;background:{{ visToggleBg }};cursor:pointer;padding:0;transition:background 0.15s ease" style-active="transform:scale(0.95)">
+          <span style="position:absolute;top:2px;left:{{ visToggleLeft }};height:24px;width:24px;borderRadius:9999px;background:#fff;boxShadow:0 1px 3px rgba(0,0,0,0.2);transition:left 0.2s"></span>
+        </button>
+      </div>
+    </div>
+
+    <sc-if value="{{ showOnboarding }}" hint-placeholder-val="{{ false }}">
+      <div style="borderRadius:20px;background:linear-gradient(135deg,#FFF1ED,#E6F7F5);padding:20px;textAlign:center">
+        <div style="margin:0 auto 12px;width:56px;height:56px;borderRadius:16px;background:#fff;display:flex;alignItems:center;justifyContent:center;fontSize:26px;boxShadow:0 2px 12px rgba(0,0,0,0.06)">📍</div>
+        <h3 style="margin:0;fontSize:16px;fontWeight:700;color:#111827">Descubra pessoas perto de você</h3>
+        <p style="margin:6px 0 0;fontSize:13px;color:#4B5563;lineHeight:1.5">Ative sua localização para encontrar pessoas disponíveis próximas. Mostramos apenas a distância aproximada — nunca seu endereço ou localização exata.</p>
+        <button onClick="{{ activateLocation }}" disabled="{{ activating }}" style="margin-top:16px;width:100%;minHeight:44px;border:none;borderRadius:14px;background:#FF5A36;color:#fff;padding:13px;fontSize:14px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;boxShadow:0 3px 10px rgba(255,90,54,0.28);transition:transform 0.12s ease,box-shadow 0.12s ease;opacity:{{ activateOpacity }}" style-active="transform:scale(0.97);boxShadow:0 1px 4px rgba(255,90,54,0.2);background:#E14D2A">{{ activateLabel }}</button>
+        <p style="margin:8px 0 0;fontSize:11px;color:#9CA3AF">Sua localização exata nunca é compartilhada. Apenas a distância aproximada é exibida.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ locationActive }}" hint-placeholder-val="{{ false }}">
+      <div style="animation:fadeIn 0.3s ease-out">
+        <div style="display:flex;alignItems:center;justifyContent:space-between;marginBottom:12px">
+          <h2 style="margin:0;fontSize:15px;fontWeight:700;color:#111827">Pessoas próximas</h2>
+          <button onClick="{{ openFilterSheet }}" style="display:flex;alignItems:center;gap:5px;border:none;borderRadius:9999px;background:#F3F4F6;color:#374151;padding:8px 14px;minHeight:36px;fontSize:12px;fontWeight:700;cursor:pointer;transition:background 0.12s ease" style-active="background:#E5E7EB">⚙ Filtros</button>
+        </div>
+        <div style="display:flex;gap:8px;marginBottom:14px;overflowX:auto">
+          <sc-for list="{{ distanceChips }}" as="chip" hint-placeholder-count="3">
+            <button onClick="{{ chip.onClick }}" style="flexShrink:0;border:none;borderRadius:9999px;padding:8px 15px;minHeight:36px;fontSize:12px;fontWeight:700;cursor:pointer;background:{{ chip.bg }};color:{{ chip.color }};transition:transform 0.1s ease" style-active="transform:scale(0.94)">{{ chip.label }}</button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ noEligiblePeople }}" hint-placeholder-val="{{ false }}">
+          <div style="borderRadius:20px;background:#fff;padding:32px 20px;textAlign:center;boxShadow:0 2px 12px rgba(0,0,0,0.06)">
+            <div style="fontSize:28px;marginBottom:8px">🧭</div>
+            <p style="margin:0;fontSize:14px;fontWeight:700;color:#374151">Não encontramos ninguém por perto agora.</p>
+            <p style="margin:6px 0 0;fontSize:12px;color:#9CA3AF">Você pode aumentar o raio de descoberta ou tentar novamente mais tarde.</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasEligiblePeople }}" hint-placeholder-val="{{ true }}">
+          <p style="margin:0 0 10px;fontSize:12px;fontWeight:600;color:#9CA3AF">{{ personCounter }}</p>
+          <div style="borderRadius:24px;background:#fff;overflow:hidden;boxShadow:0 8px 30px rgba(0,0,0,0.08)">
+            <div style="height:340px;position:relative;background:{{ current.avatarBg }};display:flex;alignItems:center;justifyContent:center">
+              <span style="fontSize:64px;fontWeight:800;color:{{ current.avatarColor }};opacity:0.55">{{ current.initials }}</span>
+              <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.78),rgba(0,0,0,0.05) 55%,transparent)"></div>
+              <div style="position:absolute;left:16px;right:16px;bottom:14px">
+                <div style="display:flex;alignItems:baseline;gap:8px">
+                  <h3 style="margin:0;fontSize:22px;fontWeight:800;color:#fff">{{ current.displayName }}</h3>
+                  <span style="fontSize:13px;fontWeight:700;color:#FFC2A8">{{ current.distanceLabel }}</span>
+                </div>
+                <p style="margin:2px 0 0;fontSize:13px;color:rgba(255,255,255,0.85)">{{ current.neighborhood }}</p>
+                <div style="display:flex;alignItems:center;gap:6px;marginTop:6px">
+                  <span style="width:8px;height:8px;borderRadius:9999px;background:{{ current.availDot }}"></span>
+                  <span style="fontSize:12px;color:#fff">{{ current.availability }}</span>
+                </div>
+              </div>
+            </div>
+            <div style="padding:16px">
+              <p style="margin:0;fontSize:13px;color:#4B5563;fontStyle:italic">"{{ current.bio }}"</p>
+              <div style="display:flex;flexWrap:wrap;gap:5px;marginTop:10px">
+                <sc-for list="{{ current.interests }}" as="tag" hint-placeholder-count="3">
+                  <span style="borderRadius:9999px;background:#F9FAFB;padding:3px 10px;fontSize:11px;fontWeight:500;color:#6B7280">{{ tag }}</span>
+                </sc-for>
+              </div>
+              <div style="display:flex;gap:8px;marginTop:14px">
+                <button onClick="{{ nextPerson }}" style="border:none;borderRadius:14px;background:#F3F4F6;color:#374151;padding:12px 16px;minHeight:44px;fontSize:13px;fontWeight:700;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;transition:background 0.12s ease" style-active="background:#E5E7EB">Próxima pessoa →</button>
+                <button onClick="{{ current.onStartChat }}" style="flex:1;border:none;borderRadius:14px;background:#FF5A36;color:#fff;padding:12px;minHeight:44px;fontSize:14px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;boxShadow:0 3px 12px rgba(255,90,54,0.3);transition:transform 0.12s ease,box-shadow 0.12s ease" style-active="transform:scale(0.97);boxShadow:0 1px 5px rgba(255,90,54,0.22);background:#E14D2A">💬 Conversar</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isConversas }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:0 16px 16px">
+    <h1 style="margin:8px 0 12px;fontSize:20px;fontWeight:800;color:#111827">Conversas</h1>
+    <div style="display:flex;alignItems:center;gap:8px;borderRadius:14px;background:#fff;padding:10px 14px;boxShadow:0 1px 3px rgba(0,0,0,0.04);marginBottom:16px">
+      <span style="color:#9CA3AF">🔍</span>
+      <input type="text" value="{{ conversationSearch }}" onChange="{{ onConversationSearchChange }}" placeholder="Buscar conversa..." style="flex:1;border:none;background:transparent;outline:none;fontSize:14px;color:#1F2937;fontFamily:inherit"/>
+    </div>
+    <sc-if value="{{ noConversations }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flexDirection:column;alignItems:center;padding:48px 0">
+        <div style="width:64px;height:64px;borderRadius:20px;background:#F3F4F6;display:flex;alignItems:center;justifyContent:center;fontSize:28px;marginBottom:10px">💬</div>
+        <p style="margin:0;fontSize:13px;color:#9CA3AF">{{ noConversationsLabel }}</p>
+      </div>
+    </sc-if>
+    <div style="display:flex;flexDirection:column;gap:6px">
+      <sc-for list="{{ conversations }}" as="c" hint-placeholder-count="3">
+        <button onClick="{{ c.onOpen }}" style="display:flex;alignItems:center;gap:12px;width:100%;border:none;borderRadius:20px;background:#fff;padding:12px;textAlign:left;boxShadow:0 1px 3px rgba(0,0,0,0.04);cursor:pointer">
+          <div style="width:48px;height:48px;borderRadius:9999px;background:{{ c.avatarBg }};display:flex;alignItems:center;justifyContent:center;fontSize:16px;fontWeight:700;color:{{ c.avatarColor }};flexShrink:0;position:relative">
+            {{ c.initials }}
+            <span style="position:absolute;bottom:0;right:0;width:12px;height:12px;borderRadius:9999px;background:{{ c.dotColor }};border:2px solid #fff"></span>
+          </div>
+          <div style="minWidth:0;flex:1">
+            <div style="display:flex;alignItems:center;justifyContent:space-between">
+              <h3 style="margin:0;fontSize:14px;fontWeight:700;color:#111827;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ c.displayName }}</h3>
+              <span style="fontSize:11px;color:#9CA3AF;flexShrink:0">{{ c.timeLabel }}</span>
+            </div>
+            <div style="display:flex;alignItems:center;justifyContent:space-between;gap:8px">
+              <p style="margin:0;fontSize:12px;color:#6B7280;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ c.lastMessage }}</p>
+              <sc-if value="{{ c.hasUnread }}" hint-placeholder-val="{{ false }}">
+                <span style="flexShrink:0;height:20px;minWidth:20px;borderRadius:9999px;background:#FF6B47;color:#fff;fontSize:10px;fontWeight:700;display:flex;alignItems:center;justifyContent:center;padding:0 5px">{{ c.unreadCount }}</span>
+              </sc-if>
+            </div>
+          </div>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isCanais }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ channelListView }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:0 16px 16px">
+      <h1 style="margin:8px 0 2px;fontSize:20px;fontWeight:800;color:#111827">Canais</h1>
+      <p style="margin:0 0 14px;fontSize:13px;color:#6B7280">Acompanhe criadores da sua região</p>
+      <div style="display:flex;flexDirection:column;gap:12px">
+        <sc-for list="{{ channels }}" as="ch" hint-placeholder-count="3">
+          <button onClick="{{ ch.onOpen }}" style="display:block;width:100%;border:none;padding:0;textAlign:left;borderRadius:20px;overflow:hidden;background:#fff;boxShadow:0 2px 12px rgba(0,0,0,0.06);cursor:pointer">
+            <div style="height:96px;background:{{ ch.bannerBg }};position:relative">
+              <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.4),transparent)"></div>
+            </div>
+            <div style="padding:14px">
+              <div style="display:flex;alignItems:center;gap:10px">
+                <div style="width:48px;height:48px;borderRadius:9999px;background:{{ ch.avatarBg }};display:flex;alignItems:center;justifyContent:center;fontSize:16px;fontWeight:700;color:{{ ch.avatarColor }};flexShrink:0;boxShadow:0 0 0 2px #FF9D78"></div>
+                <div style="minWidth:0;flex:1">
+                  <h3 style="margin:0;fontSize:14px;fontWeight:700;color:#111827;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ ch.name }}</h3>
+                  <p style="margin:0;fontSize:12px;color:#6B7280">{{ ch.ownerName }}</p>
+                  <p style="margin:2px 0 0;fontSize:11px;color:#9CA3AF">👥 {{ ch.subscriberLabel }} assinantes</p>
+                </div>
+              </div>
+              <p style="margin:8px 0 0;fontSize:12px;color:#6B7280;display:-webkit-box;WebkitLineClamp:2;WebkitBoxOrient:vertical;overflow:hidden">{{ ch.description }}</p>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+    <sc-if value="{{ channelDetailView }}" hint-placeholder-val="{{ false }}">
+    <div style="animation:fadeIn 0.3s ease-out">
+      <div style="height:160px;background:{{ selChannel.bannerBg }};position:relative;marginTop:-54px;paddingTop:54px">
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.15),rgba(0,0,0,0.5))"></div>
+        <button onClick="{{ backFromChannel }}" aria-label="Voltar" style="position:absolute;left:12px;top:64px;width:40px;height:40px;borderRadius:9999px;border:none;background:rgba(0,0,0,0.4);color:#fff;display:flex;alignItems:center;justifyContent:center;cursor:pointer;fontSize:18px;transition:transform 0.12s ease" style-active="transform:scale(0.9);background:rgba(0,0,0,0.55)">←</button>
+      </div>
+      <div style="padding:0 16px">
+        <div style="display:flex;alignItems:flex-end;gap:12px;marginTop:-40px;position:relative">
+          <div style="width:88px;height:88px;borderRadius:9999px;background:{{ selChannel.avatarBg }};display:flex;alignItems:center;justifyContent:center;fontSize:28px;fontWeight:700;color:{{ selChannel.avatarColor }};boxShadow:0 0 0 4px #fff"></div>
+          <div style="paddingBottom:4px">
+            <h1 style="margin:0;fontSize:18px;fontWeight:800;color:#111827">{{ selChannel.name }}</h1>
+            <p style="margin:0;fontSize:12px;color:#6B7280">por {{ selChannel.ownerName }}</p>
+          </div>
+        </div>
+        <p style="margin:12px 0 0;fontSize:14px;color:#4B5563">{{ selChannel.description }}</p>
+        <p style="margin:10px 0 0;fontSize:13px;color:#4B5563">👥 <strong>{{ selChannel.subscriberLabel }}</strong> assinantes</p>
+        <sc-if value="{{ selChannel.isSubscribed }}" hint-placeholder-val="{{ false }}">
+          <div style="margin:16px 0 6px;borderRadius:14px;background:#F0FDF4;color:#16A34A;padding:12px;textAlign:center;fontSize:14px;fontWeight:700">✓ Você é assinante</div>
+        </sc-if>
+        <sc-if value="{{ selChannel.notSubscribed }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ subscribeChannel }}" style="margin:16px 0 0;width:100%;minHeight:44px;border:none;borderRadius:14px;background:#FF5A36;color:#fff;padding:13px;fontSize:14px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;boxShadow:0 3px 10px rgba(255,90,54,0.28);transition:transform 0.12s ease,box-shadow 0.12s ease" style-active="transform:scale(0.97);boxShadow:0 1px 4px rgba(255,90,54,0.2);background:#E14D2A">Assinar por {{ selChannel.priceLabel }}/mês</button>
+          <p style="margin:6px 0 0;fontSize:11px;color:#9CA3AF;textAlign:center">Cancelamento a qualquer momento</p>
+        </sc-if>
+      </div>
+      <div style="padding:16px;display:flex;flexDirection:column;gap:12px">
+        <h2 style="margin:0;fontSize:14px;fontWeight:700;color:#111827">Publicações</h2>
+        <sc-for list="{{ selChannel.posts }}" as="post" hint-placeholder-count="2">
+          <div style="borderRadius:20px;background:#fff;padding:16px;boxShadow:0 2px 12px rgba(0,0,0,0.06)">
+            <div style="display:flex;alignItems:center;justifyContent:space-between;marginBottom:8px">
+              <div style="display:flex;alignItems:center;gap:8px">
+                <div style="width:32px;height:32px;borderRadius:9999px;background:{{ selChannel.avatarBg }};color:{{ selChannel.avatarColor }};display:flex;alignItems:center;justifyContent:center;fontSize:12px;fontWeight:700"></div>
+                <div>
+                  <p style="margin:0;fontSize:12px;fontWeight:700;color:#111827">{{ selChannel.name }}</p>
+                  <p style="margin:0;fontSize:10px;color:#9CA3AF">{{ post.timeLabel }}</p>
+                </div>
+              </div>
+              <sc-if value="{{ post.isExclusive }}" hint-placeholder-val="{{ false }}">
+                <span style="display:flex;alignItems:center;gap:3px;borderRadius:9999px;background:#FFF1ED;color:#F04E2C;fontSize:10px;fontWeight:700;padding:2px 8px">🔒 Exclusivo</span>
+              </sc-if>
+            </div>
+            <sc-if value="{{ post.isLocked }}" hint-placeholder-val="{{ false }}">
+              <div style="borderRadius:14px;background:linear-gradient(135deg,#F9FAFB,#FFF1ED);padding:24px;textAlign:center">
+                <div style="margin:0 auto 8px;width:48px;height:48px;borderRadius:14px;background:#fff;display:flex;alignItems:center;justifyContent:center;fontSize:20px;boxShadow:0 2px 12px rgba(0,0,0,0.06)">🔒</div>
+                <p style="margin:0;fontSize:14px;fontWeight:700;color:#374151">Conteúdo exclusivo</p>
+                <p style="margin:4px 0 0;fontSize:12px;color:#6B7280">Assine para acessar este e outros conteúdos exclusivos</p>
+                <button onClick="{{ subscribeChannel }}" style="margin-top:10px;minHeight:36px;border:none;borderRadius:10px;background:#FF5A36;color:#fff;padding:8px 16px;fontSize:12px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;transition:transform 0.12s ease" style-active="transform:scale(0.95);background:#E14D2A">Assinar {{ selChannel.priceLabel }}</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ post.isOpen }}" hint-placeholder-val="{{ true }}">
+              <h3 style="margin:0;fontSize:14px;fontWeight:700;color:#111827">{{ post.title }}</h3>
+              <sc-if value="{{ post.hasImage }}" hint-placeholder-val="{{ false }}">
+                <div style="height:150px;marginTop:8px;borderRadius:14px;background:{{ post.imageBg }}"></div>
+              </sc-if>
+              <p style="margin:8px 0 0;fontSize:13px;color:#4B5563">{{ post.content }}</p>
+              <div style="display:flex;alignItems:center;gap:16px;marginTop:12px">
+                <button onClick="{{ post.onLike }}" style="border:none;background:transparent;display:flex;alignItems:center;gap:5px;cursor:pointer;fontSize:12px;fontWeight:700;color:{{ post.likeColor }};padding:6px 4px;transition:transform 0.12s ease" style-active="transform:scale(0.9)">{{ post.heartGlyph }} {{ post.likesLabel }}</button>
+                <button onClick="{{ post.onShare }}" style="border:none;background:transparent;padding:6px 4px;cursor:pointer;fontSize:12px;fontWeight:700;color:#6B7280;transition:transform 0.12s ease" style-active="transform:scale(0.9)">↗ Compartilhar</button>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isGrupos }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ eventListView }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:0 16px 16px">
+      <h1 style="margin:8px 0 2px;fontSize:20px;fontWeight:800;color:#111827;fontFamily:'Space Grotesk',sans-serif">Rolês por perto</h1>
+      <p style="margin:0 0 14px;fontSize:13px;color:#6B7280">Vamos ver o que está rolando agora.</p>
+
+      <div style="position:relative;height:150px;borderRadius:20px;overflow:hidden;marginBottom:12px;background:linear-gradient(135deg,#E5DFD5,#D3CBBC)">
+        <sc-for list="{{ mapPins }}" as="pin" hint-placeholder-count="5">
+          <button onClick="{{ pin.onClick }}" aria-label="{{ pin.ariaLabel }}" style="position:absolute;left:{{ pin.left }};top:{{ pin.top }};transform:translate(-50%,-100%);border:none;background:transparent;padding:0;cursor:pointer;transition:transform 0.15s ease">
+            <svg viewBox="0 0 24 32" width="{{ pin.size }}" height="{{ pin.size }}"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 10.4 18.6 11 19.2.3.3.7.3 1 0 .6-.6 11-10.7 11-19.2C23 5.4 17.6 0 12 0z" fill="{{ pin.color }}"/><circle cx="12" cy="12" r="4" fill="#fff"/></svg>
+          </button>
+        </sc-for>
+        <sc-if value="{{ mapPreview }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:10px;right:10px;bottom:10px;background:#fff;borderRadius:14px;padding:10px 12px;boxShadow:0 4px 14px rgba(0,0,0,0.15);display:flex;alignItems:center;justifyContent:space-between;gap:8px">
+            <div style="minWidth:0">
+              <p style="margin:0;fontSize:12px;fontWeight:700;color:#111827;whiteSpace:nowrap;overflow:hidden;textOverflow:ellipsis">{{ mapPreview.title }}</p>
+              <p style="margin:0;fontSize:11px;color:#6B7280">{{ mapPreview.whenLabel }} · {{ mapPreview.distanceLabel }}</p>
+            </div>
+            <button onClick="{{ mapPreview.onOpen }}" style="flexShrink:0;border:none;borderRadius:9999px;background:#FF5A36;color:#fff;fontSize:11px;fontWeight:800;padding:7px 12px;minHeight:32px;cursor:pointer">Ver rolê</button>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display:flex;gap:6px;marginBottom:8px;overflowX:auto">
+        <sc-for list="{{ quickFilterChips }}" as="chip" hint-placeholder-count="6">
+          <button onClick="{{ chip.onClick }}" style="flexShrink:0;border:none;borderRadius:9999px;padding:7px 13px;minHeight:32px;fontSize:11.5px;fontWeight:700;cursor:pointer;background:{{ chip.bg }};color:{{ chip.color }}">{{ chip.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:6px;marginBottom:14px;overflowX:auto">
+        <sc-for list="{{ radiusChips }}" as="chip" hint-placeholder-count="5">
+          <button onClick="{{ chip.onClick }}" style="flexShrink:0;border:none;borderRadius:9999px;padding:6px 12px;minHeight:28px;fontSize:11px;fontWeight:700;cursor:pointer;background:{{ chip.bg }};color:{{ chip.color }}">{{ chip.label }}</button>
+        </sc-for>
+      </div>
+
+      <button onClick="{{ openCreateForm }}" style="display:flex;alignItems:center;justifyContent:center;gap:6px;width:100%;minHeight:44px;border:none;borderRadius:14px;background:#111827;color:#fff;padding:12px;fontSize:13px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;marginBottom:14px;transition:transform 0.12s ease" style-active="transform:scale(0.97)">+ Criar rolê</button>
+
+      <sc-if value="{{ noEvents }}" hint-placeholder-val="{{ false }}">
+        <div style="borderRadius:20px;background:#fff;padding:28px 20px;textAlign:center;boxShadow:0 2px 12px rgba(0,0,0,0.06)">
+          <p style="margin:0;fontSize:13px;color:#9CA3AF">Nenhum rolê encontrado com esses filtros.</p>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;flexDirection:column;gap:12px">
+        <sc-for list="{{ events }}" as="ev" hint-placeholder-count="3">
+          <button onClick="{{ ev.onOpen }}" style="display:block;width:100%;border:none;padding:0;textAlign:left;borderRadius:20px;overflow:hidden;background:#fff;boxShadow:0 2px 12px rgba(0,0,0,0.06);cursor:pointer;transition:transform 0.12s ease" style-active="transform:scale(0.98)">
+            <div style="height:110px;background:{{ ev.bannerBg }};position:relative">
+              <span style="position:absolute;top:8px;left:8px;borderRadius:9999px;background:rgba(255,255,255,0.92);color:#111827;fontSize:10px;fontWeight:800;padding:4px 9px">{{ ev.category }}</span>
+              <sc-if value="{{ ev.isDemo }}" hint-placeholder-val="{{ false }}">
+                <span style="position:absolute;top:8px;right:8px;borderRadius:9999px;background:rgba(0,0,0,0.5);color:#fff;fontSize:9px;fontWeight:800;padding:3px 8px">DEMO</span>
+              </sc-if>
+            </div>
+            <div style="padding:12px 14px">
+              <h3 style="margin:0;fontSize:14px;fontWeight:800;color:#111827;fontFamily:'Space Grotesk',sans-serif">{{ ev.title }}</h3>
+              <p style="margin:3px 0 0;fontSize:11.5px;color:#6B7280">{{ ev.whenLabel }} · {{ ev.distanceLabel }}</p>
+              <p style="margin:6px 0 0;fontSize:11px;color:#9CA3AF">{{ ev.participantsLabel }}</p>
+            </div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ eventDetailView }}" hint-placeholder-val="{{ false }}">
+    <div style="animation:fadeIn 0.3s ease-out">
+      <div style="height:160px;background:{{ selEvent.bannerBg }};position:relative;marginTop:-54px;paddingTop:54px">
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.15),rgba(0,0,0,0.5))"></div>
+        <button onClick="{{ backFromEvent }}" aria-label="Voltar" style="position:absolute;left:12px;top:64px;width:40px;height:40px;borderRadius:9999px;border:none;background:rgba(0,0,0,0.4);color:#fff;display:flex;alignItems:center;justifyContent:center;cursor:pointer;fontSize:18px;transition:transform 0.12s ease" style-active="transform:scale(0.9);background:rgba(0,0,0,0.55)">←</button>
+      </div>
+      <div style="padding:16px">
+        <div style="display:flex;alignItems:center;gap:6px;marginBottom:6px">
+          <span style="borderRadius:9999px;background:#FFF1ED;color:#F04E2C;fontSize:11px;fontWeight:800;padding:4px 10px">{{ selEvent.category }}</span>
+          <sc-if value="{{ selEvent.isDemo }}" hint-placeholder-val="{{ false }}">
+            <span style="borderRadius:9999px;background:#F3F4F6;color:#6B7280;fontSize:10px;fontWeight:800;padding:4px 9px">DEMO</span>
+          </sc-if>
+        </div>
+        <h1 style="margin:0;fontSize:18px;fontWeight:800;color:#111827;fontFamily:'Space Grotesk',sans-serif">{{ selEvent.title }}</h1>
+        <p style="margin:6px 0 0;fontSize:13px;color:#4B5563">📅 {{ selEvent.whenLabel }} · 📍 {{ selEvent.distanceLabel }}</p>
+        <p style="margin:10px 0 0;fontSize:14px;color:#4B5563">{{ selEvent.description }}</p>
+        <p style="margin:10px 0 0;fontSize:12px;fontWeight:600;color:#9CA3AF">{{ selEvent.participantsLabel }}</p>
+
+        <div style="display:flex;gap:8px;marginTop:16px">
+          <button onClick="{{ toggleInterested }}" style="flex:1;minHeight:44px;border:none;borderRadius:14px;padding:12px;fontSize:13px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;background:{{ selEvent.interestedBg }};color:{{ selEvent.interestedColor }};transition:transform 0.12s ease" style-active="transform:scale(0.96)">{{ selEvent.interestedLabel }}</button>
+          <button onClick="{{ toggleGoing }}" style="flex:1;minHeight:44px;border:none;borderRadius:14px;padding:12px;fontSize:13px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;background:{{ selEvent.goingBg }};color:{{ selEvent.goingColor }};transition:transform 0.12s ease" style-active="transform:scale(0.96)">{{ selEvent.goingLabel }}</button>
+        </div>
+
+        <sc-if value="{{ selEvent.isMine }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:8px;marginTop:10px">
+            <button onClick="{{ openEditEvent }}" style="flex:1;minHeight:40px;border:none;borderRadius:12px;background:#F3F4F6;color:#374151;fontSize:12px;fontWeight:700;cursor:pointer;transition:background 0.12s ease" style-active="background:#E5E7EB">✎ Editar</button>
+            <button onClick="{{ askDeleteEvent }}" style="flex:1;minHeight:40px;border:none;borderRadius:12px;background:#FEF2F2;color:#EF4444;fontSize:12px;fontWeight:700;cursor:pointer;transition:background 0.12s ease" style-active="background:#FEE2E2">🗑 Excluir</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isPerfil }}" hint-placeholder-val="{{ false }}">
+  <div style="padding:0 16px 16px">
+    <div style="display:flex;flexDirection:column;alignItems:center;textAlign:center;padding:16px 0 20px">
+      <div style="width:96px;height:96px;borderRadius:9999px;background:{{ me.avatarBg }};display:flex;alignItems:center;justifyContent:center;fontSize:32px;fontWeight:700;color:{{ me.avatarColor }};position:relative;boxShadow:0 0 0 3px #FF9D78,0 0 0 6px #fff">
+        {{ me.initials }}
+        <span style="position:absolute;bottom:4px;right:4px;width:18px;height:18px;borderRadius:9999px;background:{{ me.visDotColor }};border:3px solid #fff"></span>
+      </div>
+      <h1 style="margin:12px 0 0;fontSize:20px;fontWeight:800;color:#111827">{{ me.displayName }}</h1>
+      <p style="margin:0;fontSize:13px;color:#9CA3AF">@{{ me.username }}</p>
+      <p style="margin:4px 0 0;fontSize:13px;color:#6B7280">{{ me.neighborhood }}, {{ me.city }}</p>
+      <div style="display:flex;alignItems:center;gap:6px;borderRadius:9999px;background:#F9FAFB;padding:5px 12px;marginTop:8px">
+        <span style="width:8px;height:8px;borderRadius:9999px;background:{{ me.visDotColor }}"></span>
+        <span style="fontSize:12px;fontWeight:500;color:#4B5563">{{ me.availability }}</span>
+      </div>
+      <div style="display:flex;flexWrap:wrap;justifyContent:center;gap:6px;marginTop:12px">
+        <sc-for list="{{ me.interests }}" as="tag" hint-placeholder-count="3">
+          <span style="borderRadius:9999px;background:#FFF1ED;color:#F04E2C;fontSize:12px;fontWeight:500;padding:4px 12px">{{ tag }}</span>
+        </sc-for>
+      </div>
+      <p style="margin:12px 0 0;fontSize:13px;color:#4B5563;maxWidth:260px">{{ me.bio }}</p>
+    </div>
+
+    <div style="display:grid;gridTemplateColumns:1fr 1fr;gap:12px;marginBottom:20px">
+      <button onClick="{{ openEditProfile }}" style="display:flex;alignItems:center;justifyContent:center;gap:6px;border:none;borderRadius:14px;background:#FF6B47;color:#fff;padding:12px;fontSize:14px;fontWeight:600;cursor:pointer;boxShadow:0 2px 12px rgba(0,0,0,0.06)">✎ Editar perfil</button>
+      <button onClick="{{ openPrivacySheet }}" style="display:flex;alignItems:center;justifyContent:center;gap:6px;border:none;borderRadius:14px;background:#fff;color:#374151;padding:12px;fontSize:14px;fontWeight:600;cursor:pointer;boxShadow:0 2px 12px rgba(0,0,0,0.06)">🛡 Privacidade</button>
+    </div>
+
+    <div style="display:flex;flexDirection:column;gap:6px">
+      <div style="display:flex;alignItems:center;justifyContent:space-between;borderRadius:20px;background:#fff;padding:14px;boxShadow:0 2px 12px rgba(0,0,0,0.06)">
+        <div style="display:flex;alignItems:center;gap:12px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#F9FAFB;display:flex;alignItems:center;justifyContent:center;fontSize:18px">{{ visIconGlyph }}</div>
+          <div>
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Visibilidade</p>
+            <p style="margin:0;fontSize:12px;color:#6B7280">{{ visLabel }}</p>
+          </div>
+        </div>
+        <button onClick="{{ toggleVisibility }}" aria-label="Alternar visibilidade" style="position:relative;height:28px;width:48px;borderRadius:9999px;border:none;background:{{ visToggleBg }};cursor:pointer;padding:0;transition:background 0.15s ease" style-active="transform:scale(0.95)">
+          <span style="position:absolute;top:2px;left:{{ visToggleLeft }};height:24px;width:24px;borderRadius:9999px;background:#fff;boxShadow:0 1px 3px rgba(0,0,0,0.2);transition:left 0.2s"></span>
+        </button>
+      </div>
+      <button onClick="{{ openPerfilAvailSheet }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:20px;background:#fff;padding:14px;boxShadow:0 2px 12px rgba(0,0,0,0.06);cursor:pointer;textAlign:left">
+        <div style="display:flex;alignItems:center;gap:12px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#F9FAFB;display:flex;alignItems:center;justifyContent:center;fontSize:18px;color:#FF6B47">◐</div>
+          <div>
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Disponibilidade</p>
+            <p style="margin:0;fontSize:12px;color:#6B7280">{{ me.availability }}</p>
+          </div>
+        </div>
+        <span style="color:#D1D5DB">›</span>
+      </button>
+      <button onClick="{{ openDiscoverySheet }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:20px;background:#fff;padding:14px;boxShadow:0 2px 12px rgba(0,0,0,0.06);cursor:pointer;textAlign:left">
+        <div style="display:flex;alignItems:center;gap:12px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#F9FAFB;display:flex;alignItems:center;justifyContent:center;fontSize:18px;color:#FF6B47">🧭</div>
+          <div>
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Preferências de descoberta</p>
+            <p style="margin:0;fontSize:12px;color:#6B7280">{{ discoveryLabel }}</p>
+          </div>
+        </div>
+        <span style="color:#D1D5DB">›</span>
+      </button>
+      <button onClick="{{ openNotificationsToast }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:20px;background:#fff;padding:14px;boxShadow:0 2px 12px rgba(0,0,0,0.06);cursor:pointer;textAlign:left;fontFamily:inherit">
+        <div style="display:flex;alignItems:center;gap:12px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#F9FAFB;display:flex;alignItems:center;justifyContent:center;fontSize:18px;color:#6B7280">🔔</div>
+          <div>
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Notificações</p>
+            <p style="margin:0;fontSize:12px;color:#6B7280">Mensagens e novidades</p>
+          </div>
+        </div>
+        <span style="color:#D1D5DB">›</span>
+      </button>
+      <button onClick="{{ openHelpToast }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:20px;background:#fff;padding:14px;boxShadow:0 2px 12px rgba(0,0,0,0.06);cursor:pointer;textAlign:left;fontFamily:inherit">
+        <div style="display:flex;alignItems:center;gap:12px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#F9FAFB;display:flex;alignItems:center;justifyContent:center;fontSize:18px;color:#6B7280">⚑</div>
+          <div>
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Ajuda e suporte</p>
+            <p style="margin:0;fontSize:12px;color:#6B7280">Dúvidas e denúncias</p>
+          </div>
+        </div>
+        <span style="color:#D1D5DB">›</span>
+      </button>
+      <button onClick="{{ logout }}" style="display:flex;alignItems:center;gap:12px;width:100%;minHeight:44px;border:none;borderRadius:20px;background:#FEF2F2;padding:14px;boxShadow:0 1px 3px rgba(239,68,68,0.08);cursor:pointer;textAlign:left;fontFamily:inherit;transition:background 0.12s ease" style-active="background:#FEE2E2">
+        <div style="width:40px;height:40px;borderRadius:14px;background:#FEF2F2;display:flex;alignItems:center;justifyContent:center;fontSize:18px;color:#EF4444">⏻</div>
+        <p style="margin:0;fontSize:14px;fontWeight:600;color:#EF4444">Sair da conta</p>
+      </button>
+    </div>
+  </div>
+  </sc-if>
+
+</div>
+
+<div style="borderTop:1px solid #F3F4F6;background:rgba(255,255,255,0.97);display:flex;alignItems:stretch;justifyContent:space-around;padding:6px 8px 22px;flexShrink:0">
+  <button onClick="{{ goExplorar }}" style="flex:1;border:none;background:transparent;display:flex;flexDirection:column;alignItems:center;gap:2px;padding:6px 0;cursor:pointer">
+    <div style="width:36px;height:32px;borderRadius:12px;background:{{ nav.explorar.bg }};display:flex;alignItems:center;justifyContent:center">
+      <div style="width:20px;height:20px;borderRadius:9999px;border:2px solid {{ nav.explorar.color }};display:flex;alignItems:center;justifyContent:center"><div style="width:6px;height:6px;background:{{ nav.explorar.color }};transform:rotate(45deg)"></div></div>
+    </div>
+    <span style="fontSize:10px;fontWeight:600;color:{{ nav.explorar.color }}">Explorar</span>
+  </button>
+  <button onClick="{{ goConversas }}" style="flex:1;border:none;background:transparent;display:flex;flexDirection:column;alignItems:center;gap:2px;padding:6px 0;cursor:pointer;position:relative">
+    <div style="width:36px;height:32px;borderRadius:12px;background:{{ nav.conversas.bg }};display:flex;alignItems:center;justifyContent:center;position:relative">
+      <div style="width:20px;height:16px;borderRadius:7px;border:2px solid {{ nav.conversas.color }}"></div>
+      <sc-if value="{{ hasUnread }}" hint-placeholder-val="{{ false }}">
+        <span style="position:absolute;top:0;right:2px;minWidth:14px;height:14px;borderRadius:9999px;background:#FF6B47;color:#fff;fontSize:9px;fontWeight:700;display:flex;alignItems:center;justifyContent:center;padding:0 3px">{{ totalUnread }}</span>
+      </sc-if>
+    </div>
+    <span style="fontSize:10px;fontWeight:600;color:{{ nav.conversas.color }}">Conversas</span>
+  </button>
+  <button onClick="{{ goCanais }}" style="flex:1;border:none;background:transparent;display:flex;flexDirection:column;alignItems:center;gap:2px;padding:6px 0;cursor:pointer">
+    <div style="width:36px;height:32px;borderRadius:12px;background:{{ nav.canais.bg }};display:flex;alignItems:center;justifyContent:center">
+      <div style="width:20px;height:20px;borderRadius:9999px;border:2px solid {{ nav.canais.color }};display:flex;alignItems:center;justifyContent:center"><div style="width:10px;height:10px;borderRadius:9999px;border:2px solid {{ nav.canais.color }};display:flex;alignItems:center;justifyContent:center"><div style="width:4px;height:4px;borderRadius:9999px;background:{{ nav.canais.color }}"></div></div></div>
+    </div>
+    <span style="fontSize:10px;fontWeight:600;color:{{ nav.canais.color }}">Canais</span>
+  </button>
+  <button onClick="{{ goGrupos }}" style="flex:1;border:none;background:transparent;display:flex;flexDirection:column;alignItems:center;gap:2px;padding:6px 0;cursor:pointer">
+    <div style="width:36px;height:32px;borderRadius:12px;background:{{ nav.grupos.bg }};display:flex;alignItems:center;justifyContent:center">
+      <div style="width:22px;height:16px;position:relative">
+        <div style="position:absolute;left:0;top:1px;width:12px;height:12px;borderRadius:9999px;border:2px solid {{ nav.grupos.color }};background:#fff"></div>
+        <div style="position:absolute;left:8px;top:1px;width:12px;height:12px;borderRadius:9999px;border:2px solid {{ nav.grupos.color }};background:#fff"></div>
+      </div>
+    </div>
+    <span style="fontSize:10px;fontWeight:600;color:{{ nav.grupos.color }}">Grupos</span>
+  </button>
+  <button onClick="{{ goPerfil }}" style="flex:1;border:none;background:transparent;display:flex;flexDirection:column;alignItems:center;gap:2px;padding:6px 0;cursor:pointer">
+    <div style="width:36px;height:32px;borderRadius:12px;background:{{ nav.perfil.bg }};display:flex;alignItems:center;justifyContent:center">
+      <div style="display:flex;flexDirection:column;alignItems:center;gap:2px">
+        <div style="width:9px;height:9px;borderRadius:9999px;border:2px solid {{ nav.perfil.color }}"></div>
+        <div style="width:16px;height:8px;borderRadius:8px 8px 0 0;border:2px solid {{ nav.perfil.color }};borderBottom:none"></div>
+      </div>
+    </div>
+    <span style="fontSize:10px;fontWeight:600;color:{{ nav.perfil.color }}">Perfil</span>
+  </button>
+</div>
+</sc-if>
+
+<sc-if value="{{ anySheetOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;zIndex:40;display:flex;alignItems:flex-end">
+  <div onClick="{{ closeAllSheets }}" style="position:absolute;inset:0;background:rgba(0,0,0,0.4);animation:fadeIn 0.2s ease-out"></div>
+  <div style="position:relative;width:100%;background:#fff;borderRadius:24px 24px 0 0;padding:20px 20px 32px;maxHeight:80%;overflowY:auto;animation:slideUp 0.3s cubic-bezier(0.16,1,0.3,1)">
+    <div style="width:40px;height:5px;borderRadius:9999px;background:#E5E7EB;margin:0 auto 14px"></div>
+    <button onClick="{{ closeAllSheets }}" aria-label="Fechar" style="position:absolute;right:16px;top:16px;width:36px;height:36px;borderRadius:9999px;border:none;background:#F3F4F6;color:#4B5563;cursor:pointer;fontSize:14px;transition:background 0.12s ease" style-active="background:#E5E7EB">✕</button>
+
+    <sc-if value="{{ filterSheetOpen }}" hint-placeholder-val="{{ false }}">
+      <h2 style="margin:0 0 16px;fontSize:16px;fontWeight:700;color:#111827">Filtros e ordenação</h2>
+      <h3 style="margin:0 0 8px;fontSize:13px;fontWeight:600;color:#374151">Distância</h3>
+      <div style="display:flex;flexDirection:column;gap:8px;marginBottom:20px">
+        <sc-for list="{{ distanceOptions }}" as="opt" hint-placeholder-count="3">
+          <button onClick="{{ opt.onClick }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:14px;padding:14px;cursor:pointer;background:{{ opt.bg }}">
+            <span style="fontSize:14px;fontWeight:500;color:#1F2937">{{ opt.label }}</span>
+            <span style="width:16px;height:16px;borderRadius:9999px;border:2px solid {{ opt.dotColor }};background:{{ opt.dotBg }}"></span>
+          </button>
+        </sc-for>
+      </div>
+      <h3 style="margin:0 0 8px;fontSize:13px;fontWeight:600;color:#374151">Ordenar por</h3>
+      <div style="display:flex;flexDirection:column;gap:8px">
+        <sc-for list="{{ sortOptionsVM }}" as="opt" hint-placeholder-count="3">
+          <button onClick="{{ opt.onClick }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:14px;padding:14px;cursor:pointer;background:{{ opt.bg }}">
+            <span style="fontSize:14px;fontWeight:500;color:#1F2937">{{ opt.label }}</span>
+            <span style="width:16px;height:16px;borderRadius:9999px;border:2px solid {{ opt.dotColor }};background:{{ opt.dotBg }}"></span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ availOrPerfilAvailOpen }}" hint-placeholder-val="{{ false }}">
+      <h2 style="margin:0 0 16px;fontSize:16px;fontWeight:700;color:#111827">Status de disponibilidade</h2>
+      <div style="display:flex;flexDirection:column;gap:8px">
+        <sc-for list="{{ availabilityOptionsVM }}" as="opt" hint-placeholder-count="3">
+          <button onClick="{{ opt.onClick }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:14px;padding:14px;cursor:pointer;background:{{ opt.bg }}">
+            <span style="fontSize:14px;fontWeight:500;color:#1F2937">{{ opt.label }}</span>
+            <span style="width:16px;height:16px;borderRadius:9999px;border:2px solid {{ opt.dotColor }};background:{{ opt.dotBg }}"></span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ perfilEditing }}" hint-placeholder-val="{{ false }}">
+      <h2 style="margin:0 0 16px;fontSize:16px;fontWeight:700;color:#111827">Editar perfil</h2>
+      <div style="display:flex;justifyContent:center;marginBottom:16px">
+        <div style="width:96px;height:96px;borderRadius:9999px;background:{{ me.avatarBg }};display:flex;alignItems:center;justifyContent:center;fontSize:32px;fontWeight:700;color:{{ me.avatarColor }};boxShadow:0 0 0 3px #FF9D78"></div>
+      </div>
+      <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Nome</label>
+      <input type="text" value="{{ editName }}" onChange="{{ onEditNameChange }}" style="width:100%;boxSizing:border-box;borderRadius:14px;background:#F9FAFB;border:none;padding:12px 14px;fontSize:14px;color:#1F2937;outline:none;marginBottom:16px;fontFamily:inherit"/>
+      <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Bio</label>
+      <textarea value="{{ editBio }}" onChange="{{ onEditBioChange }}" rows="3" maxlength="150" style="width:100%;boxSizing:border-box;resize:none;borderRadius:14px;background:#F9FAFB;border:none;padding:12px 14px;fontSize:14px;color:#1F2937;outline:none;fontFamily:inherit"></textarea>
+      <p style="margin:4px 0 16px;textAlign:right;fontSize:11px;color:#9CA3AF">{{ editBioCount }}/150</p>
+      <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Bairro / Região</label>
+      <input type="text" value="{{ editNeighborhood }}" onChange="{{ onEditNeighborhoodChange }}" style="width:100%;boxSizing:border-box;borderRadius:14px;background:#F9FAFB;border:none;padding:12px 14px;fontSize:14px;color:#1F2937;outline:none;fontFamily:inherit"/>
+      <p style="margin:6px 0 16px;fontSize:11px;color:#9CA3AF">Apenas região aproximada. Seu endereço nunca é compartilhado.</p>
+      <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Como você se identifica? <span style="fontWeight:400;color:#9CA3AF">(opcional)</span></label>
+      <div style="display:flex;flexWrap:wrap;gap:6px;marginBottom:16px">
+        <sc-for list="{{ identityOptionsVM }}" as="opt" hint-placeholder-count="5">
+          <button onClick="{{ opt.onClick }}" style="border:none;borderRadius:9999px;padding:7px 14px;fontSize:12px;fontWeight:600;cursor:pointer;background:{{ opt.bg }};color:{{ opt.color }}">{{ opt.label }}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{ saveProfile }}" style="width:100%;minHeight:44px;border:none;borderRadius:14px;background:#FF5A36;color:#fff;padding:13px;fontSize:14px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;boxShadow:0 3px 10px rgba(255,90,54,0.28);transition:transform 0.12s ease,box-shadow 0.12s ease" style-active="transform:scale(0.97);boxShadow:0 1px 4px rgba(255,90,54,0.2);background:#E14D2A">Salvar alterações</button>
+    </sc-if>
+
+    <sc-if value="{{ createFormOpen }}" hint-placeholder-val="{{ false }}">
+      <h2 style="margin:0 0 16px;fontSize:16px;fontWeight:700;color:#111827;fontFamily:'Space Grotesk',sans-serif">{{ createFormTitle }}</h2>
+      <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Nome do rolê *</label>
+      <input type="text" value="{{ cfTitle }}" onChange="{{ onCfTitleChange }}" placeholder="Ex: Happy Hour na Vila" style="width:100%;boxSizing:border-box;borderRadius:14px;background:#F9FAFB;border:none;padding:12px 14px;fontSize:14px;color:#1F2937;outline:none;marginBottom:14px;fontFamily:inherit"/>
+      <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Categoria *</label>
+      <div style="display:flex;flexWrap:wrap;gap:6px;marginBottom:14px">
+        <sc-for list="{{ categoryChipsVM }}" as="c" hint-placeholder-count="8">
+          <button onClick="{{ c.onClick }}" style="border:none;borderRadius:9999px;padding:7px 13px;fontSize:12px;fontWeight:700;cursor:pointer;background:{{ c.bg }};color:{{ c.color }}">{{ c.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:grid;gridTemplateColumns:1fr 1fr;gap:10px;marginBottom:14px">
+        <div>
+          <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Data *</label>
+          <input type="date" value="{{ cfDate }}" onChange="{{ onCfDateChange }}" style="width:100%;boxSizing:border-box;borderRadius:14px;background:#F9FAFB;border:none;padding:12px 10px;fontSize:13px;color:#1F2937;outline:none;fontFamily:inherit"/>
+        </div>
+        <div>
+          <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Horário *</label>
+          <input type="time" value="{{ cfTime }}" onChange="{{ onCfTimeChange }}" style="width:100%;boxSizing:border-box;borderRadius:14px;background:#F9FAFB;border:none;padding:12px 10px;fontSize:13px;color:#1F2937;outline:none;fontFamily:inherit"/>
+        </div>
+      </div>
+      <label style="display:block;marginBottom:6px;fontSize:12px;fontWeight:600;color:#4B5563">Onde será? *</label>
+      <div style="display:flex;flexDirection:column;gap:8px;marginBottom:14px">
+        <button onClick="{{ pickCurrentLocation }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:14px;padding:13px;cursor:pointer;background:{{ cfCurrentBg }}">
+          <span style="fontSize:13px;fontWeight:600;color:#1F2937">📍 Usar minha localização atual</span>
+          <sc-if value="{{ cfCurrentChecked }}" hint-placeholder-val="{{ false }}"><span style="color:#FF5A36;fontWeight:800">✓</span></sc-if>
+        </button>
+        <button onClick="{{ openLocationPicker }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:14px;padding:13px;cursor:pointer;background:{{ cfMapBg }}">
+          <span style="fontSize:13px;fontWeight:600;color:#1F2937">🗺 Escolher no mapa</span>
+          <sc-if value="{{ cfMapChecked }}" hint-placeholder-val="{{ false }}"><span style="color:#FF5A36;fontWeight:800">✓</span></sc-if>
+        </button>
+      </div>
+      <sc-if value="{{ createError }}" hint-placeholder-val="{{ false }}">
+        <p style="margin:0 0 12px;fontSize:12px;fontWeight:600;color:#EF4444;background:#FEF2F2;borderRadius:10px;padding:10px 12px">{{ createError }}</p>
+      </sc-if>
+      <button onClick="{{ submitEvent }}" style="width:100%;minHeight:44px;border:none;borderRadius:14px;background:#FF5A36;color:#fff;padding:13px;fontSize:14px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer;boxShadow:0 3px 10px rgba(255,90,54,0.28);transition:transform 0.12s ease" style-active="transform:scale(0.97);background:#E14D2A">{{ submitLabel }}</button>
+    </sc-if>
+
+    <sc-if value="{{ locationPickerOpen }}" hint-placeholder-val="{{ false }}">
+      <h2 style="margin:0 0 6px;fontSize:16px;fontWeight:700;color:#111827;fontFamily:'Space Grotesk',sans-serif">Onde será o rolê?</h2>
+      <p style="margin:0 0 14px;fontSize:12px;color:#6B7280">Toque no mapa para posicionar o marcador.</p>
+      <div onClick="{{ onPickMapTap }}" style="position:relative;height:220px;borderRadius:16px;overflow:hidden;background:linear-gradient(135deg,#E5DFD5,#D3CBBC);cursor:pointer;marginBottom:16px">
+        <div style="position:absolute;left:{{ cfPinLeft }};top:{{ cfPinTop }};transform:translate(-50%,-100%);pointerEvents:none">
+          <svg viewBox="0 0 24 32" width="36" height="36"><path d="M12 0C5.4 0 0 5.4 0 12c0 8.5 10.4 18.6 11 19.2.3.3.7.3 1 0 .6-.6 11-10.7 11-19.2C23 5.4 17.6 0 12 0z" fill="#FF5A36"/><circle cx="12" cy="12" r="5" fill="#fff"/></svg>
+        </div>
+      </div>
+      <button onClick="{{ confirmLocationPicker }}" style="width:100%;minHeight:44px;border:none;borderRadius:14px;background:#FF5A36;color:#fff;padding:13px;fontSize:14px;fontWeight:800;fontFamily:'Space Grotesk',sans-serif;cursor:pointer" style-active="transform:scale(0.97);background:#E14D2A">Confirmar local</button>
+    </sc-if>
+
+    <sc-if value="{{ deleteConfirmOpen }}" hint-placeholder-val="{{ false }}">
+      <h2 style="margin:0 0 6px;fontSize:16px;fontWeight:700;color:#111827">Excluir este rolê?</h2>
+      <p style="margin:0 0 18px;fontSize:13px;color:#6B7280">Essa ação não poderá ser desfeita.</p>
+      <div style="display:flex;gap:8px">
+        <button onClick="{{ closeAllSheets }}" style="flex:1;minHeight:44px;border:none;borderRadius:14px;background:#F3F4F6;color:#374151;fontSize:13px;fontWeight:700;cursor:pointer">Cancelar</button>
+        <button onClick="{{ confirmDeleteEvent }}" style="flex:1;minHeight:44px;border:none;borderRadius:14px;background:#EF4444;color:#fff;fontSize:13px;fontWeight:800;cursor:pointer">Excluir</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ discoverySheetOpen }}" hint-placeholder-val="{{ false }}">
+      <h2 style="margin:0 0 6px;fontSize:16px;fontWeight:700;color:#111827">Quem você gostaria de encontrar?</h2>
+      <p style="margin:0 0 16px;fontSize:12px;color:#6B7280">Escolha com quem você gostaria de conversar. Você pode alterar essa preferência quando quiser.</p>
+      <div style="display:flex;flexDirection:column;gap:8px">
+        <sc-for list="{{ discoveryOptionsVM }}" as="opt" hint-placeholder-count="6">
+          <button onClick="{{ opt.onClick }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:14px;padding:14px;cursor:pointer;background:{{ opt.bg }}">
+            <span style="fontSize:14px;fontWeight:500;color:#1F2937">{{ opt.label }}</span>
+            <span style="width:16px;height:16px;borderRadius:9999px;border:2px solid {{ opt.dotColor }};background:{{ opt.dotBg }}"></span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ perfilPrivacyOpen }}" hint-placeholder-val="{{ false }}">
+      <h2 style="margin:0 0 16px;fontSize:16px;fontWeight:700;color:#111827">Privacidade e segurança</h2>
+      <div style="display:flex;flexDirection:column;gap:10px">
+        <div style="display:flex;alignItems:flex-start;gap:12px;borderRadius:14px;background:#F9FAFB;padding:14px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#fff;display:flex;alignItems:center;justifyContent:center;fontSize:16px;flexShrink:0">🔒</div>
+          <div style="flex:1;minWidth:0">
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Localização aproximada</p>
+            <p style="margin:2px 0 0;fontSize:12px;color:#6B7280">Apenas a distância aproximada é exibida. Sua localização exata nunca é compartilhada.</p>
+          </div>
+          <span style="flexShrink:0;borderRadius:9999px;background:#F0FDF4;color:#16A34A;fontSize:11px;fontWeight:700;padding:4px 10px">Sempre ativo</span>
+        </div>
+        <div style="display:flex;alignItems:flex-start;gap:12px;borderRadius:14px;background:#F9FAFB;padding:14px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#fff;display:flex;alignItems:center;justifyContent:center;fontSize:16px;flexShrink:0">👁</div>
+          <div style="flex:1;minWidth:0">
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Aparecer na descoberta</p>
+            <p style="margin:2px 0 0;fontSize:12px;color:#6B7280">Controla se você aparece na lista de pessoas próximas.</p>
+          </div>
+          <button onClick="{{ toggleVisibility }}" aria-label="Alternar visibilidade" style="position:relative;marginTop:4px;height:24px;width:40px;flexShrink:0;borderRadius:9999px;border:none;background:{{ visToggleBg }};cursor:pointer;padding:0;transition:background 0.15s ease" style-active="transform:scale(0.93)">
+            <span style="position:absolute;top:2px;left:{{ visToggleLeftSm }};height:20px;width:20px;borderRadius:9999px;background:#fff;boxShadow:0 1px 3px rgba(0,0,0,0.2);transition:left 0.2s"></span>
+          </button>
+        </div>
+        <div style="display:flex;alignItems:flex-start;gap:12px;borderRadius:14px;background:#F9FAFB;padding:14px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#fff;display:flex;alignItems:center;justifyContent:center;fontSize:16px;flexShrink:0">🛡</div>
+          <div style="flex:1;minWidth:0">
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Usuários bloqueados</p>
+            <p style="margin:2px 0 0;fontSize:12px;color:#6B7280">Veja e gerencie a lista de pessoas que você bloqueou.</p>
+          </div>
+          <span style="flexShrink:0;fontSize:11px;fontWeight:500;color:#F04E2C">0 bloqueados</span>
+        </div>
+        <div style="display:flex;alignItems:flex-start;gap:12px;borderRadius:14px;background:#F9FAFB;padding:14px">
+          <div style="width:40px;height:40px;borderRadius:14px;background:#fff;display:flex;alignItems:center;justifyContent:center;fontSize:16px;flexShrink:0">⚑</div>
+          <div style="flex:1;minWidth:0">
+            <p style="margin:0;fontSize:14px;fontWeight:600;color:#111827">Denunciar usuário</p>
+            <p style="margin:2px 0 0;fontSize:12px;color:#6B7280">Reporte comportamento inadequado de outros usuários.</p>
+          </div>
+          <span style="flexShrink:0;fontSize:11px;fontWeight:500;color:#F04E2C">Denunciar</span>
+        </div>
+      </div>
+      <div style="marginTop:20px;borderRadius:14px;background:#F9FAFB;padding:14px">
+        <h3 style="margin:0 0 4px;fontSize:12px;fontWeight:700;color:#374151">Denunciar usuário</h3>
+        <p style="margin:0 0 10px;fontSize:11px;color:#6B7280">Selecione o motivo da denúncia:</p>
+        <div style="display:flex;flexDirection:column;gap:6px">
+          <sc-for list="{{ reportReasons }}" as="reason" hint-placeholder-count="5">
+            <button onClick="{{ reason.onClick }}" style="display:flex;alignItems:center;justifyContent:space-between;width:100%;border:none;borderRadius:10px;background:#fff;padding:10px 12px;textAlign:left;fontSize:12px;fontWeight:500;color:#374151;boxShadow:0 1px 3px rgba(0,0,0,0.04);cursor:pointer">
+              {{ reason.label }} <span style="color:#D1D5DB">›</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ toastMessage }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:20px;right:20px;bottom:90px;zIndex:60;background:#111827;color:#fff;borderRadius:14px;padding:12px 16px;fontSize:13px;fontWeight:600;textAlign:center;boxShadow:0 8px 24px rgba(0,0,0,0.25);animation:fadeIn 0.2s ease-out">{{ toastMessage }}</div>
+</sc-if>
+
+</div>
+</x-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+function formatDistance(m){
+  if(m<1000) return Math.round(m/10)*10+' m';
+  return (m/1000).toFixed(m<10000?1:0)+' km';
+}
+function formatTime(iso){
+  const diffMin=Math.floor((Date.now()-new Date(iso).getTime())/60000);
+  const diffHour=Math.floor(diffMin/60);
+  if(diffMin<1) return 'agora';
+  if(diffMin<60) return diffMin+' min';
+  if(diffHour<24) return diffHour+'h';
+  const d=Math.floor(diffHour/24);
+  if(d===1) return 'ontem';
+  if(d<7) return d+'d';
+  return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+}
+function formatTimeShort(iso){ return new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function formatSubs(n){ if(n<1000) return ''+n; if(n<10000) return (n/1000).toFixed(1)+' mil'; return Math.floor(n/1000)+' mil'; }
+function initials(name){ return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+const PALETTE=[{bg:'#FFE0D5',color:'#C73D22'},{bg:'#CCEFEB',color:'#0F6053'},{bg:'#FFF1C6',color:'#9E6700'},{bg:'#FFC2A8',color:'#7F2A1A'},{bg:'#99DFD7',color:'#052024'}];
+function avatarStyle(name){
+  let sum=0; for(let i=0;i<name.length;i++) sum+=name.charCodeAt(i);
+  return PALETTE[sum%PALETTE.length];
+}
+const BANNER_BGS=['repeating-linear-gradient(45deg,#FFE0D5,#FFE0D5 10px,#FFD5C4 10px,#FFD5C4 20px)','repeating-linear-gradient(45deg,#CCEFEB,#CCEFEB 10px,#B3E5DE 10px,#B3E5DE 20px)','repeating-linear-gradient(45deg,#FFF1C6,#FFF1C6 10px,#FFE9A3 10px,#FFE9A3 20px)'];
+
+const now=Date.now();
+const minAgo=m=>new Date(now-m*60000).toISOString();
+
+const NEARBY=[
+  {id:'p1',displayName:'Ana Clara',username:'anaclara',neighborhood:'Vila Madalena',availability:'Aberta a conversar',isOnline:true,distanceMeters:120,interests:['Fotografia','Café','Cinema'],bio:'Fotógrafa amadora. Curto um bom café e uma boa conversa.',gender:'mulher',createdAt:minAgo(5)},
+  {id:'p2',displayName:'Lucas Ferreira',username:'lucasfer',neighborhood:'Pinheiros',availability:'Aberta a conversar',isOnline:true,distanceMeters:350,interests:['Gamers','Música','Corrida'],bio:'Dev nas horas vagas, gamer o resto do tempo. Procurando parceiros para jogar.',gender:'homem',createdAt:minAgo(12)},
+  {id:'p3',displayName:'Beatriz Costa',username:'biahcosta',neighborhood:'Vila Madalena',availability:'Disponível mais tarde',isOnline:false,distanceMeters:580,interests:['Design','Cinema','Música'],bio:'Designer de produto. Amante de filmes independentes e vinil.',gender:'mulher',createdAt:minAgo(30)},
+  {id:'p4',displayName:'Gabriel Souza',username:'gabsouza',neighborhood:'Rua Augusta',availability:'Aberta a conversar',isOnline:true,distanceMeters:800,interests:['Programadores','Cinema','Fotografia'],bio:'Backend dev. Gosto de conversar sobre tecnologia, filmes e cerveja artesanal.',gender:'homem',createdAt:minAgo(45)},
+  {id:'p5',displayName:'Júlia Mendes',username:'juliamendes',neighborhood:'Pinheiros',availability:'Ocupada agora',isOnline:true,distanceMeters:1200,interests:['Corrida','Música','Fotografia'],bio:'Corredora de fim de semana. Playlist sempre atualizada.',gender:'mulher',createdAt:minAgo(120)},
+  {id:'p6',displayName:'Rafael Lima',username:'rafaelima',neighborhood:'Santa Cecília',availability:'Aberta a conversar',isOnline:true,distanceMeters:2100,interests:['Gamers','Programadores','Design'],bio:'Frontend developer e pixel artist. Vamos conversar sobre games retrô?',gender:'nao_binaria',createdAt:minAgo(180)},
+  {id:'p7',displayName:'Camila Rocha',username:'camirocha',neighborhood:'Higienópolis',availability:'Aberta a conversar',isOnline:false,distanceMeters:3500,interests:['Cinema','Música','Design'],bio:'Cineasta em formação. Sempre com uma recomendação de filme na manga.',gender:'mulher',createdAt:minAgo(300)},
+  {id:'p8',displayName:'Pedro Henrique',username:'pedrohen',neighborhood:'Consolação',availability:'Disponível mais tarde',isOnline:false,distanceMeters:4800,interests:['Corrida','Gamers','Cinema'],bio:'Estudante de educação física. Gamer competitivo de noite.',gender:'homem',createdAt:minAgo(600)},
+];
+
+const DISCOVERY_OPTIONS=[
+  {key:'homens',label:'Homens'},
+  {key:'mulheres',label:'Mulheres'},
+  {key:'homens_mulheres',label:'Homens e mulheres'},
+  {key:'lgbtqia',label:'Pessoas LGBTQIA+'},
+  {key:'todas',label:'Todas as pessoas'},
+  {key:'nao_informar',label:'Prefiro não informar'},
+];
+const IDENTITY_OPTIONS=[
+  {key:'homem',label:'Homem'},
+  {key:'mulher',label:'Mulher'},
+  {key:'nao_binaria',label:'Pessoa não binária'},
+  {key:'outra',label:'Outra identidade'},
+  {key:'nao_informar',label:'Prefiro não informar'},
+];
+function matchesDiscovery(pref,gender){
+  if(pref==='homens') return gender==='homem';
+  if(pref==='mulheres') return gender==='mulher';
+  if(pref==='homens_mulheres') return gender==='homem'||gender==='mulher';
+  return true;
+}
+
+const CONV_MSGS={
+  p1:[{id:'m1',senderId:'p1',content:'Oi! Vi que você está por perto 😊',createdAt:minAgo(3)},{id:'m2',senderId:'u-current',content:'Oi Ana! Sim, estou aqui na Vila Madalena',createdAt:minAgo(2)},{id:'m3',senderId:'p1',content:'Que legal! Você conhece aquele café na esquina?',createdAt:minAgo(1)}],
+  p2:[{id:'m4',senderId:'u-current',content:'Lucas, você joga Valorant?',createdAt:minAgo(15)},{id:'m5',senderId:'p2',content:'Jogo sim! Quer entrar no squad mais tarde?',createdAt:minAgo(10)}],
+  p4:[{id:'m6',senderId:'p4',content:'Você trabalha com design? Que legal!',createdAt:minAgo(50)},{id:'m7',senderId:'u-current',content:'Sim, produto digital. E você com o que trabalha?',createdAt:minAgo(48)},{id:'m8',senderId:'p4',content:'Backend, principalmente Node e Python',createdAt:minAgo(46)}],
+  p6:[{id:'m9',senderId:'u-current',content:'Adorei seu perfil! Pixel art é muito legal',createdAt:minAgo(200)},{id:'m10',senderId:'p6',content:'Valeu! Se quiser te mostro alguns projetos',createdAt:minAgo(195)}],
+};
+const INIT_CONVS=[
+  {id:'c1',personId:'p1',lastMessage:'Que legal! Você conhece aquele café na esquina?',lastMessageAt:minAgo(1),unreadCount:1,messages:CONV_MSGS.p1},
+  {id:'c2',personId:'p2',lastMessage:'Jogo sim! Quer entrar no squad mais tarde?',lastMessageAt:minAgo(10),unreadCount:1,messages:CONV_MSGS.p2},
+  {id:'c3',personId:'p4',lastMessage:'Backend, principalmente Node e Python',lastMessageAt:minAgo(46),unreadCount:0,messages:CONV_MSGS.p4},
+  {id:'c4',personId:'p6',lastMessage:'Valeu! Se quiser te mostro alguns projetos',lastMessageAt:minAgo(195),unreadCount:0,messages:CONV_MSGS.p6},
+];
+
+const CHANNELS=[
+  {id:'ch1',ownerName:'Ana Clara',name:'Canal da Ana',description:'Fotografia, café e bastidores da vida criativa em São Paulo',subscriberCount:1240,subscriptionPrice:9.9,bannerIdx:0,posts:[
+    {id:'cp1',title:'Dicas de fotografia urbana',content:'Hoje saí para fotografar a Vila Madalena e queria compartilhar algumas dicas...',hasImage:true,isExclusive:false,likesCount:85,createdAt:minAgo(120)},
+    {id:'cp2',title:'Bastidores do ensaio na Avenida Paulista',content:'Conteúdo exclusivo para assinantes: behind-the-scenes completo do ensaio...',hasImage:false,isExclusive:true,likesCount:142,createdAt:minAgo(300)},
+  ]},
+  {id:'ch2',ownerName:'Lucas Ferreira',name:'Lucas Games',description:'Reviews, dicas e gameplay de jogos indie e competitivos',subscriberCount:3200,subscriptionPrice:14.9,bannerIdx:1,posts:[
+    {id:'cp3',title:'Top 5 jogos indie de 2026',content:'Seis meses se passaram e já tenho uma lista sólida dos melhores jogos indie...',hasImage:true,isExclusive:false,likesCount:320,createdAt:minAgo(60)},
+    {id:'cp4',title:'Guia completo de Valorant rank up',content:'Conteúdo exclusivo: estratégias detalhadas para subir de elo...',hasImage:false,isExclusive:true,likesCount:580,createdAt:minAgo(240)},
+  ]},
+  {id:'ch3',ownerName:'Beatriz Costa',name:'Design com Bia',description:'UX, carreira e produtividade para designers',subscriberCount:890,subscriptionPrice:7.9,bannerIdx:2,posts:[
+    {id:'cp5',title:'Como montar um portfólio que se destaca',content:'Montar portfólio é difícil. Aqui está o método que usei para conseguir meu primeiro job...',hasImage:false,isExclusive:false,likesCount:64,createdAt:minAgo(90)},
+    {id:'cp6',title:'Workshop: Design System do zero',content:'Conteúdo exclusivo: workshop completo de 2 horas sobre como criar um Design System...',hasImage:false,isExclusive:true,likesCount:210,createdAt:minAgo(400)},
+  ]},
+];
+
+const EVENT_CATEGORIES=['Happy Hour','Arte e cultura','Esporte','Música','Tecnologia','Comunidade','Gastronomia','Outro'];
+const EVENT_CATEGORY_INTEREST={'Tecnologia':'Games','Música':'Música','Happy Hour':'Música','Arte e cultura':'Design','Esporte':'Corrida','Comunidade':'Design','Gastronomia':'Café','Outro':'Design'};
+const RADIUS_OPTS=[{key:'500m',label:'500 m',meters:500},{key:'1km',label:'1 km',meters:1000},{key:'3km',label:'3 km',meters:3000},{key:'5km',label:'5 km',meters:5000},{key:'10km',label:'10 km',meters:10000}];
+const QUICK_FILTERS=[{key:'todos',label:'Todos'},{key:'hoje',label:'Hoje'},{key:'amanha',label:'Amanhã'},{key:'fim_de_semana',label:'Fim de semana'},{key:'gratuitos',label:'Grátis'},{key:'meus_interesses',label:'Meus interesses'}];
+const EVENTS_SEED=[
+  {id:'e1',title:'Happy Hour na Vila',category:'Happy Hour',whenKey:'hoje',isFree:false,distanceMeters:320,x:38,y:42,bannerIdx:0,description:'Cerveja artesanal e petiscos no bar da esquina. Bora conhecer gente nova.',interestedCount:12,goingCount:4},
+  {id:'e2',title:'Feira Criativa',category:'Arte e cultura',whenKey:'amanha',isFree:true,distanceMeters:900,x:62,y:30,bannerIdx:2,description:'Feira de artesanato, arte e música local na praça.',interestedCount:30,goingCount:10},
+  {id:'e3',title:'Pedal de Domingo',category:'Esporte',whenKey:'fim_de_semana',isFree:true,distanceMeters:1400,x:25,y:65,bannerIdx:1,description:'Pedal leve pela orla, saída às 8h. Todos os níveis.',interestedCount:18,goingCount:9},
+  {id:'e4',title:'Cinema ao Ar Livre',category:'Arte e cultura',whenKey:'fim_de_semana',isFree:true,distanceMeters:2600,x:75,y:70,bannerIdx:0,description:'Sessão ao ar livre no parque, traga sua manta.',interestedCount:40,goingCount:22},
+  {id:'e5',title:'Rolê de Games',category:'Tecnologia',whenKey:'hoje',isFree:false,distanceMeters:500,x:50,y:20,bannerIdx:1,description:'Torneio casual de Valorant e Smash no lounge.',interestedCount:9,goingCount:3},
+  {id:'e6',title:'Corrida no Parque',category:'Esporte',whenKey:'amanha',isFree:true,distanceMeters:3800,x:85,y:50,bannerIdx:2,description:'Corrida em grupo, 5km, ritmo livre.',interestedCount:15,goingCount:6},
+].map(e=>({...e,isDemo:true,isMine:false,myInterested:false,myGoing:false}));
+function whenLabelFor(key){
+  if(key==='hoje') return 'Hoje';
+  if(key==='amanha') return 'Amanhã';
+  if(key==='fim_de_semana') return 'Fim de semana';
+  return 'Em breve';
+}
+
+const ADS=[
+  {id:'ad1',advertiserName:'Café Aurora',title:'Café + pão de queijo por R$ 12,90',ctaText:'Ver oferta',distanceMeters:180},
+  {id:'ad2',advertiserName:'Restaurante Bellini',title:'Almoço executivo R$ 29,90',ctaText:'Ver oferta',distanceMeters:450},
+  {id:'ad3',advertiserName:'EnergyFit Academia',title:'Primeiro mês sem matrícula',ctaText:'Ver oferta',distanceMeters:800},
+  {id:'ad4',advertiserName:'Festival Rua Som',title:'Festival de música neste sábado',ctaText:'Ver oferta',distanceMeters:1500},
+];
+
+const REPORT_REASONS=['Conteúdo inadequado','Assédio','Spam','Perfil falso','Outro'];
+const DIST_FILTERS=[{key:'100m',label:'Até 100 m',limit:100},{key:'1km',label:'Até 1 km',limit:1000},{key:'5km',label:'Até 5 km',limit:5000}];
+const SORT_OPTS=['Mais próximos','Mais recentes','Disponíveis agora'];
+const AVAIL_OPTS=['Aberta a conversar','Ocupada agora','Disponível mais tarde'];
+
+class Component extends DCLogic {
+  state={
+    activeTab:'explorar',
+    user:{displayName:'Marina',username:'marina',bio:'Adoro conhecer pessoas novas. Trabalho com design e nas horas vagas jogo videogame.',neighborhood:'Vila Madalena',city:'São Paulo',interests:['Design','Games','Música'],availability:'Aberta a conversar',visibility:'visivel',genderIdentity:null,discoveryPreference:'todas'},
+    exploreIndex:0,
+    discoverySheetOpen:false,
+    adIndex:0,
+    locationStatus:'inactive',
+    distanceFilter:'5km',
+    sortBy:'Mais próximos',
+    filterSheetOpen:false,
+    availSheetOpen:false,
+    conversations:INIT_CONVS.map(c=>({...c,messages:[...c.messages]})),
+    activeConversationId:null,
+    chatInput:'',
+    conversationSearch:'',
+    selectedChannelId:null,
+    subscribedChannels:{},
+    likedPosts:{},
+    events:EVENTS_SEED.map(e=>({...e})),
+    selectedEventId:null,
+    mapSelectedPinId:null,
+    activeQuickFilter:'todos',
+    radiusKey:'5km',
+    createFormOpen:false,
+    editingEventId:null,
+    locationPickerOpen:false,
+    deleteConfirmOpen:false,
+    cf:{title:'',category:'',date:'',time:'',locationMode:null,pinX:50,pinY:50},
+    createError:null,
+    perfilEditing:false,
+    perfilPrivacyOpen:false,
+    perfilAvailOpen:false,
+    editName:'',editBio:'',editNeighborhood:'',
+    toastMessage:null,
+  };
+
+  componentDidMount(){
+    this._adTimer=setInterval(()=>{
+      this.setState(s=>({adIndex:(s.adIndex+1)%ADS.length}));
+    },5000);
+    try{
+      const pref=localStorage.getItem('conectaProximo.discoveryPreference');
+      const ident=localStorage.getItem('conectaProximo.genderIdentity');
+      if(pref||ident) this.setState(s=>({user:{...s.user,discoveryPreference:pref||s.user.discoveryPreference,genderIdentity:ident||s.user.genderIdentity}}));
+    }catch(e){}
+  }
+  componentWillUnmount(){ clearInterval(this._adTimer); clearTimeout(this._toastTimer); }
+
+  showToast=(msg)=>{
+    clearTimeout(this._toastTimer);
+    this.setState({toastMessage:msg});
+    this._toastTimer=setTimeout(()=>this.setState({toastMessage:null}),1800);
+  };
+  onCarouselTouchStart=(e)=>{ this._touchStartX=e.touches[0].clientX; };
+  onCarouselTouchEnd=(e)=>{
+    if(this._touchStartX==null) return;
+    const dx=e.changedTouches[0].clientX-this._touchStartX;
+    this._touchStartX=null;
+    if(Math.abs(dx)<40) return;
+    this.setState(s=>({adIndex:dx<0?(s.adIndex+1)%ADS.length:(s.adIndex-1+ADS.length)%ADS.length}));
+  };
+  openNotificationsToast=()=>this.showToast('Notificações — em breve');
+  openHelpToast=()=>this.showToast('Ajuda e suporte — em breve');
+  logout=()=>this.showToast('Sessão encerrada (simulado)');
+
+  setTab=(tab)=>this.setState({activeTab:tab});
+  toggleVisibility=()=>this.setState(s=>({user:{...s.user,visibility:s.user.visibility==='visivel'?'invisivel':'visivel'}}));
+  changeAvailability=(status)=>this.setState(s=>({user:{...s.user,availability:status},availSheetOpen:false,perfilAvailOpen:false}));
+  activateLocation=()=>{
+    this.setState({locationStatus:'activating'});
+    setTimeout(()=>this.setState({locationStatus:'active'}),700);
+  };
+  personById=(id)=>NEARBY.find(p=>p.id===id);
+  startChat=(person)=>{
+    const existing=this.state.conversations.find(c=>c.personId===person.id);
+    if(existing){
+      this.setState(s=>({activeConversationId:existing.id,activeTab:'conversas',conversations:s.conversations.map(c=>c.id===existing.id?{...c,unreadCount:0}:c)}));
+    } else {
+      const nc={id:'c-'+person.id,personId:person.id,lastMessage:'',lastMessageAt:new Date().toISOString(),unreadCount:0,messages:[]};
+      this.setState(s=>({conversations:[nc,...s.conversations],activeConversationId:nc.id,activeTab:'conversas'}));
+    }
+  };
+  openConversation=(id)=>this.setState(s=>({activeConversationId:id,conversations:s.conversations.map(c=>c.id===id?{...c,unreadCount:0}:c)}));
+  closeConversation=()=>this.setState({activeConversationId:null,chatInput:''});
+  onChatInputChange=(e)=>this.setState({chatInput:e.target.value});
+  onChatKeyDown=(e)=>{ if(e.key==='Enter') this.sendMessage(); };
+  sendMessage=()=>{
+    const content=this.state.chatInput.trim();
+    if(!content) return;
+    const id=this.state.activeConversationId;
+    const msg={id:'m-'+Date.now(),senderId:'u-current',content,createdAt:new Date().toISOString()};
+    this.setState(s=>({
+      chatInput:'',
+      conversations:s.conversations.map(c=>c.id===id?{...c,messages:[...c.messages,msg],lastMessage:content,lastMessageAt:msg.createdAt}:c),
+    }));
+  };
+  onConversationSearchChange=(e)=>this.setState({conversationSearch:e.target.value});
+  selectChannel=(id)=>this.setState({selectedChannelId:id});
+  backFromChannel=()=>this.setState({selectedChannelId:null});
+  subscribeChannel=()=>this.setState(s=>({subscribedChannels:{...s.subscribedChannels,[s.selectedChannelId]:true}}));
+  toggleLike=(postId)=>this.setState(s=>{
+    const next={...s.likedPosts};
+    if(next[postId]) delete next[postId]; else next[postId]=true;
+    return {likedPosts:next};
+  });
+  selectEvent=(id)=>this.setState({selectedEventId:id});
+  backFromEvent=()=>this.setState({selectedEventId:null});
+  selectPin=(id)=>this.setState({mapSelectedPinId:id});
+  setQuickFilter=(key)=>this.setState({activeQuickFilter:key});
+  setRadius=(key)=>this.setState({radiusKey:key});
+  toggleInterested=()=>{
+    const ev=this.state.events.find(e=>e.id===this.state.selectedEventId);
+    if(!ev) return;
+    if(ev.isDemo){ this.showToast('Rolês de demonstração não recebem interesse real.'); return; }
+    this.setState(s=>({events:s.events.map(e=>e.id===ev.id?{...e,myInterested:!e.myInterested,interestedCount:e.interestedCount+(e.myInterested?-1:1)}:e)}));
+  };
+  toggleGoing=()=>{
+    const ev=this.state.events.find(e=>e.id===this.state.selectedEventId);
+    if(!ev) return;
+    if(ev.isDemo){ this.showToast('Rolês de demonstração não recebem participação real.'); return; }
+    this.setState(s=>({events:s.events.map(e=>e.id===ev.id?{...e,myGoing:!e.myGoing,goingCount:e.goingCount+(e.myGoing?-1:1)}:e)}));
+  };
+  openCreateForm=()=>this.setState({createFormOpen:true,editingEventId:null,createError:null,cf:{title:'',category:'',date:'',time:'',locationMode:null,pinX:50,pinY:50}});
+  openEditEvent=()=>{
+    const ev=this.state.events.find(e=>e.id===this.state.selectedEventId);
+    if(!ev||!ev.isMine) return;
+    this.setState({createFormOpen:true,editingEventId:ev.id,createError:null,cf:{title:ev.title,category:ev.category,date:'2026-09-20',time:'19:00',locationMode:'current',pinX:ev.x,pinY:ev.y}});
+  };
+  onCfTitleChange=(e)=>this.setState(s=>({cf:{...s.cf,title:e.target.value}}));
+  onCfDateChange=(e)=>this.setState(s=>({cf:{...s.cf,date:e.target.value}}));
+  onCfTimeChange=(e)=>this.setState(s=>({cf:{...s.cf,time:e.target.value}}));
+  setCfCategory=(cat)=>this.setState(s=>({cf:{...s.cf,category:cat}}));
+  pickCurrentLocation=()=>this.setState(s=>({cf:{...s.cf,locationMode:'current'}}));
+  openLocationPicker=()=>this.setState({createFormOpen:false,locationPickerOpen:true});
+  onPickMapTap=(e)=>{
+    const rect=e.currentTarget.getBoundingClientRect();
+    const x=Math.max(4,Math.min(96,((e.clientX-rect.left)/rect.width)*100));
+    const y=Math.max(4,Math.min(96,((e.clientY-rect.top)/rect.height)*100));
+    this.setState(s=>({cf:{...s.cf,pinX:x,pinY:y}}));
+  };
+  confirmLocationPicker=()=>this.setState(s=>({cf:{...s.cf,locationMode:'map'},locationPickerOpen:false,createFormOpen:true}));
+  submitEvent=()=>{
+    const {cf,editingEventId}=this.state;
+    if(!cf.title.trim()) return this.setState({createError:'Informe o nome do rolê.'});
+    if(!cf.category) return this.setState({createError:'Escolha uma categoria.'});
+    if(!cf.date||!cf.time) return this.setState({createError:'Informe a data e o horário.'});
+    if(!cf.locationMode) return this.setState({createError:'Escolha onde o rolê vai acontecer.'});
+    const start=new Date(cf.date+'T'+cf.time);
+    const now=new Date();
+    let whenKey='outro';
+    if(start.toDateString()===now.toDateString()) whenKey='hoje';
+    else if(start.toDateString()===new Date(now.getTime()+86400000).toDateString()) whenKey='amanha';
+    else if(start.getDay()===0||start.getDay()===6) whenKey='fim_de_semana';
+    if(editingEventId){
+      this.setState(s=>({
+        events:s.events.map(e=>e.id===editingEventId?{...e,title:cf.title.trim(),category:cf.category,whenKey,x:cf.locationMode==='map'?cf.pinX:e.x,y:cf.locationMode==='map'?cf.pinY:e.y}:e),
+        createFormOpen:false, selectedEventId:editingEventId, createError:null,
+      }));
+      this.showToast('Rolê atualizado');
+    } else {
+      const id='e-'+Date.now();
+      const newEvent={id,title:cf.title.trim(),category:cf.category,whenKey,isFree:true,distanceMeters:Math.round(80+Math.random()*900),x:cf.locationMode==='map'?cf.pinX:50,y:cf.locationMode==='map'?cf.pinY:50,bannerIdx:id.length%3,description:'',interestedCount:0,goingCount:0,isDemo:false,isMine:true,myInterested:false,myGoing:false};
+      this.setState(s=>({events:[newEvent,...s.events],createFormOpen:false,selectedEventId:id,createError:null}));
+      this.showToast('Rolê criado!');
+    }
+  };
+  askDeleteEvent=()=>this.setState({deleteConfirmOpen:true});
+  confirmDeleteEvent=()=>{
+    const id=this.state.selectedEventId;
+    this.setState(s=>({events:s.events.filter(e=>e.id!==id),deleteConfirmOpen:false,selectedEventId:null,mapSelectedPinId:s.mapSelectedPinId===id?null:s.mapSelectedPinId}));
+    this.showToast('Rolê excluído');
+  };
+  openFilterSheet=()=>this.setState({filterSheetOpen:true});
+  setDistanceFilter=(key)=>this.setState({distanceFilter:key});
+  setSortBy=(s)=>this.setState({sortBy:s});
+  openAvailSheet=()=>this.setState({availSheetOpen:true});
+  openPerfilAvailSheet=()=>this.setState({perfilAvailOpen:true});
+  openEditProfile=()=>this.setState(s=>({perfilEditing:true,editName:s.user.displayName,editBio:s.user.bio,editNeighborhood:s.user.neighborhood}));
+  onEditNameChange=(e)=>this.setState({editName:e.target.value});
+  onEditBioChange=(e)=>this.setState({editBio:e.target.value.slice(0,150)});
+  onEditNeighborhoodChange=(e)=>this.setState({editNeighborhood:e.target.value});
+  saveProfile=()=>this.setState(s=>({user:{...s.user,displayName:s.editName,bio:s.editBio,neighborhood:s.editNeighborhood},perfilEditing:false}));
+  openPrivacySheet=()=>this.setState({perfilPrivacyOpen:true});
+  openDiscoverySheet=()=>this.setState({discoverySheetOpen:true});
+  setDiscoveryPreference=(key)=>{
+    this.setState(s=>({user:{...s.user,discoveryPreference:key},discoverySheetOpen:false,exploreIndex:0}));
+    try{localStorage.setItem('conectaProximo.discoveryPreference',key);}catch(e){}
+  };
+  setGenderIdentity=(key)=>{
+    this.setState(s=>({user:{...s.user,genderIdentity:key}}));
+    try{localStorage.setItem('conectaProximo.genderIdentity',key);}catch(e){}
+  };
+  nextPerson=()=>this.setState(s=>({exploreIndex:s.exploreIndex+1}));
+  closeAllSheets=()=>this.setState({filterSheetOpen:false,availSheetOpen:false,perfilAvailOpen:false,perfilEditing:false,perfilPrivacyOpen:false,discoverySheetOpen:false,createFormOpen:false,locationPickerOpen:false,deleteConfirmOpen:false});
+
+  renderVals(){
+    const s=this.state;
+    const me={
+      displayName:s.user.displayName, username:s.user.username, bio:s.user.bio,
+      neighborhood:s.user.neighborhood, city:s.user.city, interests:s.user.interests,
+      availability:s.user.availability, ...avatarStyleWrap(s.user.displayName),
+      visDotColor:s.user.visibility==='visivel'?'#22C55E':'#D1D5DB',
+    };
+
+    const activeTab=s.activeTab;
+    const showChat=activeTab==='conversas' && !!s.activeConversationId;
+    const showNormal=!showChat;
+
+    // ---- Explorar ----
+    const currentAd0=ADS[s.adIndex];
+    const currentAd={...currentAd0,distanceLabel:formatDistance(currentAd0.distanceMeters),onCta:()=>this.showToast('Anúncio "'+currentAd0.title+'" — em breve')};
+    const adDots=ADS.map((a,i)=>({onClick:()=>this.setState({adIndex:i}),width:i===s.adIndex?'20px':'6px',bg:i===s.adIndex?'#FF6B47':'#D1D5DB',ariaLabel:'Ver anúncio '+(i+1)}));
+
+    const isVisible=s.user.visibility==='visivel';
+    const visIconBg=isVisible?'#F0FDF4':'#F3F4F6';
+    const visIconColor=isVisible?'#16A34A':'#9CA3AF';
+    const visIconGlyph=isVisible?'👁':'—';
+    const visLabel=isVisible?'Você está visível':'Você está invisível';
+    const visDotColor=isVisible?'#22C55E':'#9CA3AF';
+    const visToggleBg=isVisible?'#22C55E':'#D1D5DB';
+    const visToggleLeft=isVisible?'22px':'2px';
+    const visToggleLeftSm=isVisible?'18px':'2px';
+
+    const showOnboarding=s.locationStatus!=='active';
+    const locationActive=s.locationStatus==='active';
+    const activating=s.locationStatus==='activating';
+    const activateLabel=activating?'Ativando...':'Ativar localização';
+    const activateOpacity=activating?0.6:1;
+
+    const limit=DIST_FILTERS.find(f=>f.key===s.distanceFilter).limit;
+    let people=NEARBY.filter(p=>p.distanceMeters<=limit);
+    if(s.sortBy==='Mais próximos') people=[...people].sort((a,b)=>a.distanceMeters-b.distanceMeters);
+    else if(s.sortBy==='Mais recentes') people=[...people].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    else if(s.sortBy==='Disponíveis agora') people=people.filter(p=>p.isOnline&&p.availability==='Aberta a conversar').sort((a,b)=>a.distanceMeters-b.distanceMeters);
+    const peopleVM=people.map(p=>({
+      ...p, ...avatarStyleWrap(p.displayName),
+      distanceLabel:formatDistance(p.distanceMeters),
+      dotColor:p.isOnline?'#22C55E':'#D1D5DB',
+      availDot:p.availability==='Aberta a conversar'?'#22C55E':p.availability==='Ocupada agora'?'#F87171':'#FFBE1A',
+      interests:p.interests.slice(0,3),
+      onStartChat:()=>this.startChat(p),
+    }));
+
+    const eligiblePeople=peopleVM.filter(p=>matchesDiscovery(s.user.discoveryPreference,p.gender));
+    const hasEligiblePeople=eligiblePeople.length>0;
+    const noEligiblePeople=!hasEligiblePeople;
+    const exploreIdx=hasEligiblePeople?s.exploreIndex%eligiblePeople.length:0;
+    const current=hasEligiblePeople?eligiblePeople[exploreIdx]:null;
+    const personCounter=hasEligiblePeople?(exploreIdx+1)+' de '+eligiblePeople.length+' por perto':'';
+    const discoveryLabel=(DISCOVERY_OPTIONS.find(o=>o.key===s.user.discoveryPreference)||{}).label||'Todas as pessoas';
+    const discoveryOptionsVM=DISCOVERY_OPTIONS.map(o=>({label:o.label,onClick:()=>this.setDiscoveryPreference(o.key),bg:s.user.discoveryPreference===o.key?'#FFF1ED':'#F9FAFB',dotColor:s.user.discoveryPreference===o.key?'#FF6B47':'#D1D5DB',dotBg:s.user.discoveryPreference===o.key?'#FF6B47':'transparent'}));
+    const identityOptionsVM=IDENTITY_OPTIONS.map(o=>({label:o.label,onClick:()=>this.setGenderIdentity(o.key),bg:s.user.genderIdentity===o.key?'#FF6B47':'#F3F4F6',color:s.user.genderIdentity===o.key?'#fff':'#4B5563'}));
+    const distanceChips=DIST_FILTERS.map(f=>({key:f.key,label:f.label,onClick:()=>this.setDistanceFilter(f.key),bg:s.distanceFilter===f.key?'#FF6B47':'#F3F4F6',color:s.distanceFilter===f.key?'#fff':'#4B5563'}));
+    const distanceOptions=DIST_FILTERS.map(f=>({label:f.label,onClick:()=>this.setDistanceFilter(f.key),bg:s.distanceFilter===f.key?'#FFF1ED':'#F9FAFB',dotColor:s.distanceFilter===f.key?'#FF6B47':'#D1D5DB',dotBg:s.distanceFilter===f.key?'#FF6B47':'transparent'}));
+    const sortOptionsVM=SORT_OPTS.map(o=>({label:o,onClick:()=>this.setSortBy(o),bg:s.sortBy===o?'#FFF1ED':'#F9FAFB',dotColor:s.sortBy===o?'#FF6B47':'#D1D5DB',dotBg:s.sortBy===o?'#FF6B47':'transparent'}));
+    const availabilityOptionsVM=AVAIL_OPTS.map(o=>({label:o,onClick:()=>this.changeAvailability(o),bg:s.user.availability===o?'#FFF1ED':'#F9FAFB',dotColor:s.user.availability===o?'#FF6B47':'#D1D5DB',dotBg:s.user.availability===o?'#FF6B47':'transparent'}));
+
+    // ---- Conversas ----
+    const convFull=s.conversations.map(c=>{
+      const p=this.personById(c.personId)||{displayName:'Usuário',username:'user',isOnline:false};
+      return {...c,person:p};
+    }).filter(c=>c.person.displayName.toLowerCase().includes(s.conversationSearch.toLowerCase()));
+    const conversationsVM=convFull.map(c=>({
+      id:c.id, ...avatarStyleWrap(c.person.displayName),
+      displayName:c.person.displayName,
+      dotColor:c.person.isOnline?'#22C55E':'#D1D5DB',
+      timeLabel:formatTime(c.lastMessageAt),
+      lastMessage:c.lastMessage||'Nenhuma mensagem ainda',
+      hasUnread:c.unreadCount>0, unreadCount:c.unreadCount,
+      onOpen:()=>this.openConversation(c.id),
+    }));
+    const noConversations=conversationsVM.length===0;
+    const noConversationsLabel=s.conversationSearch?'Nenhuma conversa encontrada':'Você ainda não tem conversas';
+
+    let chatUser={displayName:'',initials:'',avatarBg:'#eee',avatarColor:'#999',dotColor:'#ccc',statusLabel:''};
+    let messages=[]; let chatEmpty=true;
+    if(showChat){
+      const conv=s.conversations.find(c=>c.id===s.activeConversationId);
+      const p=this.personById(conv.personId)||{displayName:'Usuário',isOnline:false};
+      chatUser={displayName:p.displayName,...avatarStyleWrap(p.displayName),dotColor:p.isOnline?'#22C55E':'#D1D5DB',statusLabel:p.isOnline?'online agora':'offline'};
+      messages=conv.messages.map(m=>{
+        const isMe=m.senderId==='u-current';
+        return {id:m.id,content:m.content,justify:isMe?'flex-end':'flex-start',
+          bg:isMe?'#FF6B47':'#fff', color:isMe?'#fff':'#1F2937',
+          radius:isMe?'18px 18px 6px 18px':'18px 18px 18px 6px',
+          time:formatTimeShort(m.createdAt), timeColor:isMe?'rgba(255,255,255,0.6)':'#9CA3AF'};
+      });
+      chatEmpty=messages.length===0;
+    }
+    const hasUnread=s.conversations.reduce((sum,c)=>sum+c.unreadCount,0)>0;
+    const totalUnread=s.conversations.reduce((sum,c)=>sum+c.unreadCount,0);
+
+    // ---- Canais ----
+    const channelsVM=CHANNELS.map(ch=>({
+      id:ch.id,name:ch.name,ownerName:ch.ownerName,description:ch.description,
+      subscriberLabel:formatSubs(ch.subscriberCount), bannerBg:BANNER_BGS[ch.bannerIdx],
+      ...avatarStyleWrap(ch.name), onOpen:()=>this.selectChannel(ch.id),
+    }));
+    const channelListView=!s.selectedChannelId;
+    const channelDetailView=!!s.selectedChannelId;
+    let selChannel={posts:[]};
+    if(s.selectedChannelId){
+      const ch=CHANNELS.find(c=>c.id===s.selectedChannelId);
+      const isSub=!!s.subscribedChannels[ch.id];
+      selChannel={
+        name:ch.name, ownerName:ch.ownerName, description:ch.description,
+        subscriberLabel:formatSubs(ch.subscriberCount), priceLabel:'R$ '+ch.subscriptionPrice.toFixed(2).replace('.',','),
+        bannerBg:BANNER_BGS[ch.bannerIdx], ...avatarStyleWrap(ch.name),
+        isSubscribed:isSub, notSubscribed:!isSub,
+        posts:ch.posts.map(post=>{
+          const locked=post.isExclusive&&!isSub;
+          const liked=!!s.likedPosts[post.id];
+          return {id:post.id,title:post.title,content:post.content,hasImage:post.hasImage,
+            imageBg:BANNER_BGS[(post.id.length)%3], isExclusive:post.isExclusive,
+            timeLabel:formatTime(post.createdAt), isLocked:locked, isOpen:!locked,
+            likesLabel:post.likesCount+(liked?1:0), likeColor:liked?'#FF6B47':'#6B7280',
+            heartGlyph:liked?'♥':'♡', onLike:()=>this.toggleLike(post.id),
+            onShare:()=>this.showToast('Link copiado (simulado)')};
+        }),
+      };
+    }
+
+    // ---- Grupos / Rolês ----
+    const radiusLimit=RADIUS_OPTS.find(r=>r.key===s.radiusKey).meters;
+    const withinRadius=s.events.filter(e=>e.distanceMeters<=radiusLimit);
+    const matchesFilter=(e)=>{
+      if(s.activeQuickFilter==='todos') return true;
+      if(s.activeQuickFilter==='gratuitos') return e.isFree;
+      if(s.activeQuickFilter==='meus_interesses') return s.user.interests.includes(EVENT_CATEGORY_INTEREST[e.category]);
+      return e.whenKey===s.activeQuickFilter;
+    };
+    const eventsFiltered=withinRadius.filter(matchesFilter).sort((a,b)=>a.distanceMeters-b.distanceMeters);
+    const eventsVM=eventsFiltered.map(e=>({
+      id:e.id,title:e.title,category:e.category,isDemo:e.isDemo,bannerBg:BANNER_BGS[e.bannerIdx],
+      whenLabel:whenLabelFor(e.whenKey), distanceLabel:formatDistance(e.distanceMeters),
+      participantsLabel:e.interestedCount+e.goingCount===0?'Seja o primeiro a demonstrar interesse.':(e.interestedCount+' interessados · '+e.goingCount+' participantes'),
+      onOpen:()=>this.selectEvent(e.id),
+    }));
+    const noEvents=eventsVM.length===0;
+    const mapPins=withinRadius.map(e=>({
+      id:e.id, left:e.x+'%', top:e.y+'%', ariaLabel:'Ver '+e.title,
+      size:e.id===s.mapSelectedPinId?34:26, color:e.isDemo?'#9CA3AF':'#FF5A36',
+      onClick:()=>this.selectPin(e.id),
+    }));
+    let mapPreview=null;
+    if(s.mapSelectedPinId){
+      const pe=withinRadius.find(e=>e.id===s.mapSelectedPinId);
+      if(pe) mapPreview={title:pe.title,whenLabel:whenLabelFor(pe.whenKey),distanceLabel:formatDistance(pe.distanceMeters),onOpen:()=>this.selectEvent(pe.id)};
+    }
+    const quickFilterChips=QUICK_FILTERS.map(f=>({label:f.label,onClick:()=>this.setQuickFilter(f.key),bg:s.activeQuickFilter===f.key?'#111827':'#F3F4F6',color:s.activeQuickFilter===f.key?'#fff':'#4B5563'}));
+    const radiusChips=RADIUS_OPTS.map(r=>({label:r.label,onClick:()=>this.setRadius(r.key),bg:s.radiusKey===r.key?'#FF5A36':'#F3F4F6',color:s.radiusKey===r.key?'#fff':'#4B5563'}));
+
+    const eventListView=!s.selectedEventId;
+    const eventDetailView=!!s.selectedEventId;
+    let selEvent={};
+    if(s.selectedEventId){
+      const e=this.state.events.find(x=>x.id===s.selectedEventId);
+      if(e){
+        selEvent={
+          id:e.id,title:e.title,category:e.category,isDemo:e.isDemo,isMine:e.isMine,bannerBg:BANNER_BGS[e.bannerIdx],
+          whenLabel:whenLabelFor(e.whenKey), distanceLabel:formatDistance(e.distanceMeters), description:e.description||'Sem descrição.',
+          participantsLabel:e.interestedCount+e.goingCount===0?'Seja o primeiro a demonstrar interesse.':(e.interestedCount+' interessados · '+e.goingCount+' participantes'),
+          interestedLabel:e.myInterested?'Interesse confirmado':'Tenho interesse',
+          interestedBg:e.myInterested?'#FF5A36':'#FFF1ED', interestedColor:e.myInterested?'#fff':'#F04E2C',
+          goingLabel:e.myGoing?'Participando':'Participar',
+          goingBg:e.myGoing?'#111827':'#F3F4F6', goingColor:e.myGoing?'#fff':'#374151',
+        };
+      }
+    }
+    const createFormTitle=s.editingEventId?'Editar rolê':'Criar rolê';
+    const submitLabel=s.editingEventId?'Salvar alterações':'Publicar rolê';
+    const categoryChipsVM=EVENT_CATEGORIES.map(c=>({label:c,onClick:()=>this.setCfCategory(c),bg:s.cf.category===c?'#FF5A36':'#F3F4F6',color:s.cf.category===c?'#fff':'#4B5563'}));
+    const cfCurrentBg=s.cf.locationMode==='current'?'#FFF1ED':'#F9FAFB';
+    const cfMapBg=s.cf.locationMode==='map'?'#FFF1ED':'#F9FAFB';
+
+    // ---- Nav ----
+    const navFor=(key)=>({bg:activeTab===key?'#FFF1ED':'transparent',color:activeTab===key?'#F04E2C':'#9CA3AF'});
+    const nav={explorar:navFor('explorar'),conversas:navFor('conversas'),canais:navFor('canais'),grupos:navFor('grupos'),perfil:navFor('perfil')};
+
+    const anySheetOpen=s.filterSheetOpen||s.availSheetOpen||s.perfilAvailOpen||s.perfilEditing||s.perfilPrivacyOpen||s.discoverySheetOpen||s.createFormOpen||s.locationPickerOpen||s.deleteConfirmOpen;
+
+    return {
+      isExplorar:activeTab==='explorar', isConversas:activeTab==='conversas', isCanais:activeTab==='canais',
+      isGrupos:activeTab==='grupos', isPerfil:activeTab==='perfil',
+      showChat, showNormal, me,
+      goExplorar:()=>this.setTab('explorar'), goConversas:()=>this.setTab('conversas'),
+      goCanais:()=>this.setTab('canais'), goGrupos:()=>this.setTab('grupos'), goPerfil:()=>this.setTab('perfil'),
+      nav, hasUnread, totalUnread,
+      currentAd, adDots, onCarouselTouchStart:this.onCarouselTouchStart, onCarouselTouchEnd:this.onCarouselTouchEnd,
+      visIconBg, visIconColor, visIconGlyph, visLabel, visDotColor, visToggleBg, visToggleLeft, visToggleLeftSm,
+      openAvailSheet:this.openAvailSheet, openPerfilAvailSheet:this.openPerfilAvailSheet, toggleVisibility:this.toggleVisibility,
+      showOnboarding, locationActive, activating, activateLabel, activateOpacity, activateLocation:this.activateLocation,
+      openFilterSheet:this.openFilterSheet, distanceChips, people:peopleVM,
+      hasEligiblePeople, noEligiblePeople, current, personCounter, nextPerson:this.nextPerson,
+      discoveryLabel, discoveryOptionsVM, identityOptionsVM,
+      discoverySheetOpen:s.discoverySheetOpen, openDiscoverySheet:this.openDiscoverySheet,
+      conversations:conversationsVM, noConversations, noConversationsLabel,
+      conversationSearch:s.conversationSearch, onConversationSearchChange:this.onConversationSearchChange,
+      chatUser, messages, chatEmpty, chatInput:s.chatInput, onChatInputChange:this.onChatInputChange, onChatKeyDown:this.onChatKeyDown,
+      sendDisabled:s.chatInput.trim().length===0, sendOpacity:s.chatInput.trim().length===0?0.5:1,
+      sendMessage:this.sendMessage, closeConversation:this.closeConversation,
+      channelListView, channelDetailView, channels:channelsVM, selChannel, backFromChannel:this.backFromChannel, subscribeChannel:this.subscribeChannel,
+      eventListView, eventDetailView, events:eventsVM, selEvent, backFromEvent:this.backFromEvent,
+      mapPins, mapPreview, quickFilterChips, radiusChips, noEvents,
+      toggleInterested:this.toggleInterested, toggleGoing:this.toggleGoing,
+      openCreateForm:this.openCreateForm, openEditEvent:this.openEditEvent, askDeleteEvent:this.askDeleteEvent, confirmDeleteEvent:this.confirmDeleteEvent,
+      createFormOpen:s.createFormOpen, createFormTitle, submitLabel, categoryChipsVM,
+      cfTitle:s.cf.title, cfDate:s.cf.date, cfTime:s.cf.time,
+      onCfTitleChange:this.onCfTitleChange, onCfDateChange:this.onCfDateChange, onCfTimeChange:this.onCfTimeChange,
+      pickCurrentLocation:this.pickCurrentLocation, cfCurrentBg, cfCurrentChecked:s.cf.locationMode==='current',
+      openLocationPicker:this.openLocationPicker, cfMapBg, cfMapChecked:s.cf.locationMode==='map',
+      createError:s.createError, submitEvent:this.submitEvent,
+      locationPickerOpen:s.locationPickerOpen, onPickMapTap:this.onPickMapTap, confirmLocationPicker:this.confirmLocationPicker,
+      cfPinLeft:s.cf.pinX+'%', cfPinTop:s.cf.pinY+'%',
+      deleteConfirmOpen:s.deleteConfirmOpen,
+      openEditProfile:this.openEditProfile, openPrivacySheet:this.openPrivacySheet,
+      anySheetOpen, closeAllSheets:this.closeAllSheets,
+      filterSheetOpen:s.filterSheetOpen, distanceOptions, sortOptionsVM,
+      availOrPerfilAvailOpen:s.availSheetOpen||s.perfilAvailOpen, availabilityOptionsVM,
+      perfilEditing:s.perfilEditing, editName:s.editName, editBio:s.editBio, editNeighborhood:s.editNeighborhood,
+      editBioCount:s.editBio.length,
+      onEditNameChange:this.onEditNameChange, onEditBioChange:this.onEditBioChange, onEditNeighborhoodChange:this.onEditNeighborhoodChange,
+      saveProfile:this.saveProfile,
+      perfilPrivacyOpen:s.perfilPrivacyOpen,
+      reportReasons:REPORT_REASONS.map(r=>({label:r,onClick:()=>{this.showToast('Denúncia enviada (simulado)');this.closeAllSheets();}})),
+      closeAllSheets:this.closeAllSheets,
+      toastMessage:s.toastMessage, openNotificationsToast:this.openNotificationsToast, openHelpToast:this.openHelpToast, logout:this.logout,
+    };
+  }
+}
+function avatarStyleWrap(name){
+  const st=avatarStyle(name);
+  return {initials:initials(name),avatarBg:st.bg,avatarColor:st.color};
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "project": "Conecta Próximo Mobile App",
+  "stages": [
+    "Protótipo .dc.html do app original (visual, exploração)",
+    "Discovery preferences + Explore com foto grande (gender_identity, discovery_preference, DiscoveryCard)",
+    "Grupos → eventos/rolês (tabela events, get_nearby_events, EventCard, demoEvents)",
+    "Supabase Auth real (authService, AuthScreen, RLS auth.uid(), remoção de DEV_USER_ID)",
+    "Auditoria técnica completa (riscos críticos/altos/médios mapeados)",
+    "Patch de segurança RLS (public_events, reports/blocks/channel_subscribers/group_members com auth.uid())",
+    "Fix do fluxo auth/perfil (sem reload em TOKEN_REFRESHED, race condition resolvida)",
+    "Raio + participação real em eventos (event_participants, contadores, DEMO sem persistência)",
+    "Chat em tempo real (Supabase Realtime em messages, dedupe por id)",
+    "Canais com dados reais (channelService, assinatura via auth.uid())",
+    "Mapa interativo de rolês (pins/lista sincronizados, MapErrorBoundary, contadores em lote)",
+    "Validação técnica de dependências (leaflet/react-leaflet)",
+    "Correção de segurança em advertisements (view pública sem coordenadas)",
+    "Polimento visual do mapa (pin customizado, tratamento de erro de tiles)",
+    "Criação de rolê pelo usuário (RPC create_event, RLS restrita ao criador)",
+    "Redesign visual jovem (Space Grotesk, BottomNav flutuante, DiscoveryCard imersivo)",
+    "Banner 'Rolês em destaque' no Explorar (carrossel com swipe)",
+    "Arquitetura de destaque pago sem cobrança (is_featured, featured_priority, featured_until)",
+    "Redesign da experiência de Grupos (mapa → filtros → lista)",
+    "Polimento final de UI/UX (skeletons, estados vazios, acessibilidade)",
+    "Exploração de direção visual definitiva (Conecta Proximo - Direção Visual.dc.html)",
+    "Redesign da Home/Explorar (Explorar - Proposta.dc.html)"
+  ],
+  "pending": [
+    "Rodar npm run typecheck/lint/build no ambiente real (Node/npm indisponível aqui)",
+    "Decisão sobre perfil dev órfão (Marina, UUID fixo)",
+    "Instalar leaflet/react-leaflet no ambiente real",
+    "Edição/exclusão de rolês pela UI (RLS já pronta)",
+    "Seletor de local no mapa para criação de evento",
+    "Notificações, contadores de participação em Realtime, painel admin de destaque pago"
+  ],
+  "files": [
+    "Conecta Proximo.dc.html",
+    "Conecta Proximo - Direção Visual.dc.html",
+    "Explorar - Proposta.dc.html"
+  ]
+}
